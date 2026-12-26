@@ -40,7 +40,12 @@ jobs:
           cp target/release/msi-monitor package/display-studio
           ln -s display-studio package/msi-monitor
           cp README.md LICENSE package/
-          archive="release/$BASE-linux-$(uname -m).tar.gz"
+          case "$(uname -m)" in
+            x86_64) arch=x86_64 ;;
+            aarch64|arm64) arch=arm64 ;;
+            *) exit 1 ;;
+          esac
+          archive="release/$BASE-linux-$arch.tar.gz"
           tar czf "$archive" -C package .
           mkdir unpacked
           tar xzf "$archive" -C unpacked

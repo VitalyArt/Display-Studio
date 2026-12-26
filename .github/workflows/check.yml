@@ -36,6 +36,27 @@ jobs:
           mkdir -p release
       - if: runner.os == 'Linux'
         run: |
+          set -eu
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            qt6-base-dev qt6-declarative-dev libudev-dev qt6-wayland ddcutil dbus-daemon python3-gi python3-dbus \
+            qml6-module-qtquick{,-controls,-layouts,-templates,-window} qml6-module-qtqml-workerscript
+          cmake -S linux -B build/linux -DCORE_DIR="$PWD/target" -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/linux --parallel 2
+          ctest --test-dir build/linux --output-on-failure
+          dbus-run-session -- /usr/bin/python3 linux/tests/portal.py build/linux/display-studio-gui
+          (cd build/linux && cpack -G DEB)
+          deb="$BASE-linux-$(dpkg --print-architecture).deb"
+          cp "build/linux/$deb" release/
+          for distro in ubuntu:24.04 debian:13-slim; do
+            docker run --rm -v "$PWD/release:/packages:ro" -v "$PWD/linux/tests:/tests:ro" \
+              -e DEBIAN_FRONTEND=noninteractive "$distro" bash -ec '
+                apt-get update
+                apt-get install -y --no-install-recommends /packages/*.deb
+                sh /tests/smoke.sh /usr/bin/display-studio-gui
+                apt-get remove -y display-studio
+                test ! -e /usr/bin/display-studio-gui'
+          done
           mkdir package
           cp target/release/msi-monitor package/display-studio
           ln -s display-studio package/msi-monitor
@@ -87,7 +108,7 @@ jobs:
           base=$(python3 scripts/release/identity.py base)
           channel=$(python3 scripts/release/identity.py channel)
           cd release
-          shasum -a 256 "$base-arm64.dmg" "$base-linux-x86_64.tar.gz" "$base-linux-arm64.tar.gz" "$channel.xml" > SHA256SUMS
+          shasum -a 256 "$base-arm64.dmg" "$base-linux-x86_64.tar.gz" "$base-linux-arm64.tar.gz" "$base-linux-amd64.deb" "$base-linux-arm64.deb" "$channel.xml" > SHA256SUMS
           shasum -a 256 -c SHA256SUMS
           flags=(--draft)
           if [ "$channel" = beta ]; then flags+=(--prerelease); fi

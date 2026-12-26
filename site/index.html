@@ -23,7 +23,7 @@
 <div>
 <p class="kicker">macOS &nbsp; / &nbsp; Linux</p>
 <h1 data-ru="Каждый экран по-своему.">Every display.<br>Your way.</h1>
-<p data-ru="Настройте яркость, контрастность и звук для каждого монитора. Сохраняйте профили в приложении для Mac или через командную строку Linux.">Set brightness, contrast and volume for each monitor. Save your favorite settings in a native Mac app or from the Linux command line.</p>
+<p data-ru="Настройте яркость, контрастность и звук для каждого монитора. Сохраняйте профили в приложении для macOS и Linux.">Set brightness, contrast and volume for each monitor. Save your favorite settings in the desktop app for macOS and Linux.</p>
 <a class="primary" href="#download" data-ru="Как установить">Get Display Studio</a>
 <a class="next" href="#features" data-ru="Возможности ↓">Explore features ↓</a>
 </div>
@@ -53,7 +53,15 @@
 <a class="primary" href="https://github.com/VitalyArt/Display-Studio#build" data-ru="Собрать из исходников">Build from source</a>
 <a class="next" href="https://github.com/VitalyArt/Display-Studio/releases" data-ru="Все версии ↗">All releases ↗</a>
 <details><summary data-ru="Как установить на Mac?">How do I install on Mac?</summary><p data-ru="Нужен Mac с Apple Silicon и macOS 14 или новее. Перенесите приложение из DMG в «Программы». Подпись локальная, без нотарификации Apple. Если macOS блокирует запуск, проверьте источник и SHA-256. Для доверенной копии откройте «Конфиденциальность и безопасность» и разрешите запуск этого приложения.">Requires Apple silicon and macOS 14 or later. Drag the app from the DMG into Applications. Builds are ad hoc signed without Apple notarization. If macOS blocks launch, verify the source and SHA-256 first. For a trusted copy, use Open Anyway in Privacy &amp; Security.</p></details>
-<details><summary data-ru="Как запустить демо на Linux?">How do I try the Linux demo?</summary><p data-ru="Распакуйте архив для своей архитектуры. В каталоге с программой выполните">Extract the archive for your CPU. In the extracted folder, run</p><code>./display-studio --demo status</code></details>
+<details><summary data-ru="Как установить приложение на Linux?">How do I install the Linux app?</summary>
+<p data-ru="Для Ubuntu 24.04 и Debian 13 доступны пакеты DEB. Узнайте архитектуру системы командой ниже и скачайте соответствующий файл (amd64 или arm64).">On Ubuntu 24.04 or Debian 13, run this command to identify your architecture, then download the matching DEB (amd64 or arm64).</p>
+<code>dpkg --print-architecture</code>
+<p data-ru="Откройте терминал в папке загрузки и подставьте имя скачанного файла в команду установки.">Open a terminal in the download directory and replace FILENAME.deb with the package name.</p>
+<code>sudo apt install ./FILENAME.deb</code>
+<p data-ru="Запустите Display Studio из меню приложений или откройте деморежим без монитора командой ниже.">Launch Display Studio from the applications menu or try the demo without a monitor.</p>
+<code>display-studio-gui --demo</code>
+<p><a href="https://github.com/VitalyArt/Display-Studio/blob/main/docs/linux.md" data-ru="Руководство по Linux (на английском)">Linux guide</a></p></details>
+<details><summary data-ru="Как попробовать консольную версию на Linux?">How do I try the Linux CLI?</summary><p data-ru="Скачайте архив Linux CLI для своего процессора, распакуйте его и из этой папки выполните команду для чтения настроек виртуального монитора.">Extract the Linux CLI archive for your CPU, then run this command from the extracted directory to read the demo monitor’s settings.</p><code>./display-studio --demo status</code></details>
 <details><summary data-ru="Почему монитор не найден?">Why is my screen missing?</summary><p data-ru="Включите DDC/CI в меню экрана и проверьте подключение без док-станции. Для MSI HID требуется USB-кабель с передачей данных.">Enable DDC/CI in the monitor menu and try connecting without a dock. MSI HID requires a data-capable USB connection.</p></details>
 </section>
 </main>

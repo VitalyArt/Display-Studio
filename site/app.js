@@ -24,7 +24,8 @@ async function downloads() {
     const title = document.createElement('strong')
     title.textContent = data.version + ' · ' + (channel === 'beta' ? 'Public Beta' : 'Stable')
     row.append(title,document.createElement('br'))
-    for (const [key, label] of Object.entries({mac:'macOS · Apple silicon',x64:'Linux x86_64',arm:'Linux ARM64',checksum:'SHA-256'})) {
+    for (const [key, label] of Object.entries({mac:'macOS · Apple silicon',deb_amd64:'Linux DEB · amd64',deb_arm64:'Linux DEB · arm64',x64:'Linux CLI · x86_64',arm:'Linux CLI · ARM64',checksum:'SHA-256'})) {
+      if (!data[key]) continue
       const link = document.createElement('a')
       link.textContent = label
       link.href = data[key]

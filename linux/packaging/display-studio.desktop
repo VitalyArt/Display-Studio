@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Display Studio
+Comment=Adjust external monitors and automate profiles
+Comment[ru]=Настройки внешних мониторов и автоматизация профилей
+Exec=display-studio-gui
+Icon=display-studio
+Terminal=false
+Categories=Settings;HardwareSettings;Qt;
+StartupWMClass=display-studio-gui

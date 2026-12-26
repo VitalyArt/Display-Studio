@@ -3,9 +3,9 @@
 [![Build](https://github.com/VitalyArt/Display-Studio/actions/workflows/check.yml/badge.svg)](https://github.com/VitalyArt/Display-Studio/actions/workflows/check.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Control external monitors from a native Mac app or the Linux command line. Each display gets its own profiles. On macOS you can also schedule a profile or activate it when an app opens.
+Control external monitors from the macOS and Linux desktop apps or the command line. Save profiles per display, schedule them or apply them when an application starts.
 
-[Website](https://vitalyart.github.io/Display-Studio/) · [Downloads](https://github.com/VitalyArt/Display-Studio/releases) · [Build](#build) · [Protocol](docs/protocol.md) · [Report an issue](https://github.com/VitalyArt/Display-Studio/issues/new/choose)
+[Website](https://vitalyart.github.io/Display-Studio/) · [Downloads](https://github.com/VitalyArt/Display-Studio/releases) · [Linux guide](docs/linux.md) · [Build](#build) · [Protocol](docs/protocol.md) · [Report an issue](https://github.com/VitalyArt/Display-Studio/issues/new/choose)
 
 > [!WARNING]
 > Experimental hardware support. USB-C testing on an MSI MAG401QR confirmed 26 of 30 reads. Physical writes and DDC/CI still need hardware verification. Start in demo mode. Keep access to the monitor controls when switching inputs.
@@ -30,7 +30,15 @@ Download the matching package and SHA256SUMS from the same [release](https://git
 
 The first upgrade from MSI Display requires manual installation. Quit the old app first. Saved profiles from earlier versions must be assigned to a screen in Profiles. Review existing rules before assigning. Sparkle verifies signed updates within the installed Beta or Stable channel. To change channels, install a matching DMG manually.
 
-**Linux x86_64 or ARM64.** Extract the archive on a compatible GNU/Linux system (built on Ubuntu 24.04). Run `./display-studio --version` from that directory. The `msi-monitor` alias remains available.
+**Linux desktop.** Use the DEB for Ubuntu 24.04 or Debian 13 on amd64 or arm64. Check your architecture with `dpkg --print-architecture`. Install the downloaded package with `sudo apt install ./Display-Studio-vVERSION-linux-ARCH.deb`, replacing VERSION and ARCH with the downloaded filename components. Launch **Display Studio** from the applications menu or run `display-studio-gui --demo`. See the [Linux guide](docs/linux.md) for building, access, shortcuts and updates.
+
+**Linux CLI (x86_64 or ARM64).** Extract the archive on a compatible GNU/Linux system (built on Ubuntu 24.04). Run `./display-studio --version` from that directory. The `msi-monitor` alias remains available.
+
+## Using the Linux app
+
+Choose **Demo** to explore the controls without a monitor. For a connected monitor, choose **Scan**, select the connection and compare the readings with the monitor’s on-screen menu. Edit a setting and press **Ctrl+S** to apply it. Use **Refresh** to read the values back.
+
+Save a profile to reuse settings for that display. In **Automation**, choose a local time or an application name such as `firefox` to activate a profile. With a system tray, closing the window keeps rules running. Choose **Quit** from the tray to stop them. Without a tray, closing the window exits the app.
 
 ## Using the Mac app
 
@@ -62,6 +70,9 @@ Use stable Rust, Cargo, Python 3.9+, Make and a C toolchain. Mac builds require 
 make test
 make cli
 build/display-studio --demo status brightness
+# Linux desktop, after installing the dependencies in docs/linux.md
+make linux-deb
+build/linux/display-studio-gui --demo
 # Apple silicon only
 make smoke render-test dmg
 open "build/Display Studio.app"

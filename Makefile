@@ -50,3 +50,14 @@ cli:
 	mkdir -p build
 	cp target/release/msi-monitor build/display-studio
 	ln -sf display-studio build/msi-monitor
+
+.PHONY: linux-app linux-deb
+linux-app:
+	cmake -S linux -B build/linux -DCMAKE_BUILD_TYPE=Release -DCORE_DIR="$(CURDIR)/target"
+	cmake --build build/linux --parallel 2
+	ctest --test-dir build/linux --output-on-failure
+
+linux-deb: linux-app
+	cd build/linux && cpack -G DEB
+	mkdir -p release
+	cp "build/linux/$(BASE)-linux-$$(dpkg --print-architecture).deb" release/

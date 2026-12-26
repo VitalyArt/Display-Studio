@@ -84,9 +84,9 @@ jobs:
           cd release
           shasum -a 256 "$base-arm64.dmg" "$base-linux-x86_64.tar.gz" "$base-linux-arm64.tar.gz" "$channel.xml" > SHA256SUMS
           shasum -a 256 -c SHA256SUMS
-          flags=()
+          flags=(--draft)
           if [ "$channel" = beta ]; then flags+=(--prerelease); fi
-          gh release create "$GITHUB_REF_NAME" --verify-tag --draft "${flags[@]}" --generate-notes --title "Display Studio $GITHUB_REF_NAME" ./*
+          gh release create "$GITHUB_REF_NAME" --verify-tag "${flags[@]}" --generate-notes --title "Display Studio $GITHUB_REF_NAME" ./*
           gh release edit "$GITHUB_REF_NAME" --draft=false
   publish:
     needs: release

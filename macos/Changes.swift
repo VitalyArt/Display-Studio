@@ -98,13 +98,18 @@ struct ApplyBar: View {
 }
 private struct BarMaterial: ViewModifier {
   func body(content: Content) -> some View {
-    if #available(macOS 26, *) {
-      content.background(
-        Color(nsColor: .windowBackgroundColor).opacity(0.58), in: RoundedRectangle(cornerRadius: 20)
-      ).glassEffect(.regular, in: .rect(cornerRadius: 20))
-    } else {
+    #if compiler(>=6.2)
+      if #available(macOS 26, *) {
+        content.background(
+          Color(nsColor: .windowBackgroundColor).opacity(0.58),
+          in: RoundedRectangle(cornerRadius: 20)
+        ).glassEffect(.regular, in: .rect(cornerRadius: 20))
+      } else {
+        content.background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
+      }
+    #else
       content.background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
-    }
+    #endif
   }
 }
 

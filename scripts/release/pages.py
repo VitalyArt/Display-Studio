@@ -25,6 +25,9 @@ def snapshot(releases):
         names = {a["name"]: a["browser_download_url"] for a in release["assets"]}
         files = {k: names[data["base"] + suffix] for k, suffix in
                  [("mac", "-arm64.dmg"), ("x64", "-linux-x86_64.tar.gz"), ("arm", "-linux-arm64.tar.gz")]}
+        apk = data["base"] + "-android.apk"
+        if apk in names:
+            files["android"] = names[apk]
         for arch in ("amd64", "arm64"):
             package = data["base"] + "-linux-" + arch + ".deb"
             if package in names:

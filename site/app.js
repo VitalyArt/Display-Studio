@@ -18,6 +18,13 @@ async function downloads() {
   const response = await fetch('releases.json', {cache:'no-cache'})
   if (!response.ok) return
   const releases = await response.json()
+  const android = releases.stable?.android ? releases.stable : releases.beta
+  if (android?.android) {
+    const apk = document.querySelector('#android-apk')
+    apk.href = android.android
+    apk.textContent = (ru ? 'Скачать APK · ' : 'Download APK · ') + android.version
+    document.querySelector('#android-notes').href = 'https://github.com/VitalyArt/Display-Studio/releases/tag/' + android.version
+  }
   for (const channel of ['stable', 'beta']) {
     const data = releases[channel]
     if (!data) continue
@@ -25,7 +32,7 @@ async function downloads() {
     const title = document.createElement('strong')
     title.textContent = data.version + ' · ' + (channel === 'beta' ? 'Public Beta' : 'Stable')
     row.append(title,document.createElement('br'))
-    for (const [key, label] of Object.entries({mac:'macOS · Apple silicon',deb_amd64:'Linux DEB · amd64',deb_arm64:'Linux DEB · arm64',x64:'Linux CLI · x86_64',arm:'Linux CLI · ARM64',checksum:'SHA-256'})) {
+    for (const [key, label] of Object.entries({android:'Android · APK',mac:'macOS · Apple silicon',deb_amd64:'Linux DEB · amd64',deb_arm64:'Linux DEB · arm64',x64:'Linux CLI · x86_64',arm:'Linux CLI · ARM64',checksum:'SHA-256'})) {
       if (!data[key]) continue
       const link = document.createElement('a')
       link.textContent = label

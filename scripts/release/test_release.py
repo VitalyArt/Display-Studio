@@ -29,6 +29,7 @@ class Versions(unittest.TestCase):
             names = [prefix + ending for ending in
                      ("-arm64.dmg", "-linux-x86_64.tar.gz", "-linux-arm64.tar.gz")]
             if channel == "beta":
+                names.append(prefix + "-android.apk")
                 names.extend([prefix + "-linux-" + arch + ".deb" for arch in ("amd64", "arm64")])
             names.extend(["SHA256SUMS", channel + ".xml"])
             url = "https://github.com/VitalyArt/Display-Studio/releases/download/" + tag + "/"
@@ -37,6 +38,8 @@ class Versions(unittest.TestCase):
         data = snapshot([release("v0.1.1-beta.1", "beta"), release("v0.1.0", "stable")])
         self.assertIn("v0.1.0/", data["stable"]["mac"])
         self.assertIn("v0.1.1-beta.1/", data["beta"]["mac"])
+        self.assertNotIn("android", data["stable"])
+        self.assertTrue(data["beta"]["android"].endswith("/Display-Studio-v0.1.1-beta.1-android.apk"))
         self.assertNotIn("deb_amd64", data["stable"])
         for arch in ("amd64", "arm64"):
             self.assertTrue(data["beta"]["deb_" + arch].endswith("-linux-" + arch + ".deb"))

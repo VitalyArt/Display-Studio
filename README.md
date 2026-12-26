@@ -5,7 +5,7 @@
 
 Control external monitors on **macOS, Linux and Android**. Preview picture settings, adjust volume and save profiles for each display. Desktop apps also support application-triggered profiles and a command-line interface.
 
-[Website](https://vitalyart.github.io/Display-Studio/) · [Downloads](https://github.com/VitalyArt/Display-Studio/releases) · [Android APK (beta, debug)](https://github.com/VitalyArt/Display-Studio/releases/download/android-v0.1.0-beta.1/Display-Studio-Android-v0.1.0-beta.1-debug.apk) · [Linux guide](docs/linux.md) · [Build](#build) · [Protocol](docs/protocol.md) · [Report an issue](https://github.com/VitalyArt/Display-Studio/issues/new/choose)
+[Website](https://vitalyart.github.io/Display-Studio/) · [Downloads](https://github.com/VitalyArt/Display-Studio/releases) · [Android APK](https://vitalyart.github.io/Display-Studio/#android) · [Linux guide](docs/linux.md) · [Build](#build) · [Protocol](docs/protocol.md) · [Report an issue](https://github.com/VitalyArt/Display-Studio/issues/new/choose)
 
 > [!WARNING]
 > Experimental hardware support. USB-C testing on a Mac with an MSI MAG401QR confirmed 26 of 30 reads. Physical writes and DDC/CI still need hardware verification. Start in demo mode. Keep access to the monitor controls when switching inputs.
@@ -25,7 +25,7 @@ Inputs depend on known codes. On Mac, input switching over DDC is limited to the
 
 ## Install
 
-**Android 8.0+.** [Download the debug APK](https://github.com/VitalyArt/Display-Studio/releases/download/android-v0.1.0-beta.1/Display-Studio-Android-v0.1.0-beta.1-debug.apk) and compare its SHA-256 with the [Android beta release](https://github.com/VitalyArt/Display-Studio/releases/tag/android-v0.1.0-beta.1). Open the file on your device and tap **Install**. You can also [build the APK](#build-the-android-apk) or run the Android Studio project directly.
+**Android 8.0+.** [Download the signed APK](https://vitalyart.github.io/Display-Studio/#android) and compare its SHA-256 with SHA256SUMS in the same release. If upgrading from the old debug beta, save your settings first. You may need to uninstall that build, which removes local data. Open the file on your device and tap **Install**. You can also [build the APK](#build-the-android-apk) or run the Android Studio project directly.
 
 **Desktop packages.** Download the matching package and SHA256SUMS from the same [release](https://github.com/VitalyArt/Display-Studio/releases). Compare the file digest using `shasum -a 256 FILE` on Mac or `sha256sum FILE` on Linux.
 

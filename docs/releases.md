@@ -9,7 +9,11 @@ git tag v0.1.0-beta.1
 git push origin v0.1.0-beta.1
 ```
 
-Use vX.Y.Z-beta.N or vX.Y.Z. Branches build dev versions. The numeric macOS build is the Build workflow run number plus four. Keep that counter increasing across workflow migrations. The numeric plist version omits prerelease text. Settings and the CLI show the full version.
+Use vX.Y.Z-beta.N or vX.Y.Z. Branches build dev versions. The macOS build number and Android versionCode are the Build workflow run number plus four. Keep that counter increasing across workflow migrations. The numeric plist version omits prerelease text. Settings and the CLI show the full version.
+
+The same tag builds macOS, Linux and Android. Android uses the full version without the leading v as versionName. The Android job signs only on tag pushes. Keep the base64-encoded PKCS12 keystore (alias `displaystudio`) in `ANDROID_KEYSTORE_BASE64` and its password in `ANDROID_KEYSTORE_PASSWORD` in GitHub Actions. Keep a secure backup of both outside Git. Reuse this key for every update. Users of the old debug beta may need to uninstall it first.
+
+The Android job verifies the APK signature and version. The release job waits for all packages, includes `Display-Studio-vVERSION-android.apk` in SHA256SUMS and stops before publication on any failure. Pages lists APKs per channel when available and prefers stable for the Android download button.
 
 The release job signs the DMG and XML, checks SHA-256 and publishes a complete draft. Pages rebuilds both update channels from published assets. The visible release is independent of the website deploy. If deployment fails, run Pages from main again. For a bad release, return it to draft, run Pages and issue a new tag. Never reuse a tag or replace a signed binary.
 

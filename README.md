@@ -3,12 +3,12 @@
 [![Build](https://github.com/VitalyArt/Display-Studio/actions/workflows/check.yml/badge.svg)](https://github.com/VitalyArt/Display-Studio/actions/workflows/check.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Control external monitors from the macOS and Linux desktop apps or the command line. Save profiles per display, schedule them or apply them when an application starts.
+Control external monitors on **macOS, Linux and Android**. Preview picture settings, adjust volume and save profiles for each display. Desktop apps also support application-triggered profiles and a command-line interface.
 
-[Website](https://vitalyart.github.io/Display-Studio/) · [Downloads](https://github.com/VitalyArt/Display-Studio/releases) · [Linux guide](docs/linux.md) · [Build](#build) · [Protocol](docs/protocol.md) · [Report an issue](https://github.com/VitalyArt/Display-Studio/issues/new/choose)
+[Website](https://vitalyart.github.io/Display-Studio/) · [Downloads](https://github.com/VitalyArt/Display-Studio/releases) · [Android APK (beta, debug)](https://github.com/VitalyArt/Display-Studio/releases/download/android-v0.1.0-beta.1/Display-Studio-Android-v0.1.0-beta.1-debug.apk) · [Linux guide](docs/linux.md) · [Build](#build) · [Protocol](docs/protocol.md) · [Report an issue](https://github.com/VitalyArt/Display-Studio/issues/new/choose)
 
 > [!WARNING]
-> Experimental hardware support. USB-C testing on an MSI MAG401QR confirmed 26 of 30 reads. Physical writes and DDC/CI still need hardware verification. Start in demo mode. Keep access to the monitor controls when switching inputs.
+> Experimental hardware support. USB-C testing on a Mac with an MSI MAG401QR confirmed 26 of 30 reads. Physical writes and DDC/CI still need hardware verification. Start in demo mode. Keep access to the monitor controls when switching inputs.
 
 <img src="docs/overview.png" width="490" alt="Display Studio demo with brightness, volume and three profile templates">
 
@@ -18,13 +18,16 @@ Control external monitors from the macOS and Linux desktop apps or the command l
 | --- | --- | --- |
 | DDC/CI, multiple brands | Brightness, contrast, volume and supported inputs | Enable DDC/CI on the panel. Install [m1ddc](https://github.com/waydabber/m1ddc) on Apple silicon or [ddcutil](https://www.ddcutil.com/) with access to the relevant I²C bus on Linux. Docks and cables can limit support. |
 | MSI USB HID | [30 experimental settings](docs/commands.md) including gaming, PIP/PBP and KVM | Data-capable USB connection and controller 1462:3fa4. Other models share this ID. Verify the selected device before applying changes. On Linux check permissions on its hidraw node. |
+| Android 8.0+ | Experimental MSI USB HID and demo mode | USB host support and a data cable for hardware access. Android hardware testing is pending. |
 | Demo | In-memory display, no hardware writes | No monitor or DDC utility required |
 
 Inputs depend on known codes. On Mac, input switching over DDC is limited to the experimental MAG401QR mapping. Linux also uses reported capabilities. Percentage controls use the display's reported range. Missing or unreadable features may be unavailable.
 
 ## Install
 
-Download the matching package and SHA256SUMS from the same [release](https://github.com/VitalyArt/Display-Studio/releases). Compare the file digest using `shasum -a 256 FILE` on Mac or `sha256sum FILE` on Linux.
+**Android 8.0+.** [Download the debug APK](https://github.com/VitalyArt/Display-Studio/releases/download/android-v0.1.0-beta.1/Display-Studio-Android-v0.1.0-beta.1-debug.apk) and compare its SHA-256 with the [Android beta release](https://github.com/VitalyArt/Display-Studio/releases/tag/android-v0.1.0-beta.1). Open the file on your device and tap **Install**. You can also [build the APK](#build-the-android-apk) or run the Android Studio project directly.
+
+**Desktop packages.** Download the matching package and SHA256SUMS from the same [release](https://github.com/VitalyArt/Display-Studio/releases). Compare the file digest using `shasum -a 256 FILE` on Mac or `sha256sum FILE` on Linux.
 
 **macOS 14+, Apple silicon.** Copy Display Studio.app from the DMG into Applications. Builds use ad hoc signing without Apple notarization. If Gatekeeper blocks a trusted, verified download, use System Settings → Privacy & Security → Open Anyway. Never turn off Gatekeeper globally. Use **Open demo** to preview settings. English and Russian follow the system language.
 
@@ -33,6 +36,22 @@ The first upgrade from MSI Display requires manual installation. Quit the old ap
 **Linux desktop.** Use the DEB for Ubuntu 24.04 or Debian 13 on amd64 or arm64. Check your architecture with `dpkg --print-architecture`. Install the downloaded package with `sudo apt install ./Display-Studio-vVERSION-linux-ARCH.deb`, replacing VERSION and ARCH with the downloaded filename components. Launch **Display Studio** from the applications menu or run `display-studio-gui --demo`. See the [Linux guide](docs/linux.md) for building, access, shortcuts and updates.
 
 **Linux CLI (x86_64 or ARM64).** Extract the archive on a compatible GNU/Linux system (built on Ubuntu 24.04). Run `./display-studio --version` from that directory. The `msi-monitor` alias remains available.
+
+## Using the Android app
+
+<img src="site/android-overview-en.png" width="30%" alt="Android overview and profiles"> <img src="site/android-picture-en.png" width="30%" alt="Picture comparison on Android"> <img src="site/android-gaming-en.png" width="30%" alt="Android gaming controls">
+
+Choose **Open demo** to explore all 30 settings without hardware. To connect a monitor, plug its upstream USB data port into an Android device with USB host support. Tap **Scan**, select the MSI controller (`1462:3fa4`) and grant USB access. Compare the readings with the monitor menu.
+
+- **Overview** gives quick access to brightness, volume and profiles.
+- **Picture** shows a simulated preview. Drag the divider to compare edits with the current settings.
+- **Gaming** lets you preview crosshairs, choose game modes and adjust response time.
+- **Inputs & sound** covers volume, PIP/PBP, video input and KVM. Source and KVM changes require confirmation.
+- **More** opens **Profiles**, **Automation** and **Diagnostics**. It also contains refresh and **Apply immediately**.
+
+Tap **Apply** to send pending edits. The app checks each value and stops the batch on a failed write. Check **Diagnostics** and refresh before retrying.
+
+Save a template or edited settings under a new or existing name. Demo profiles are separate. USB profiles use the reported serial number. Without one, profiles last only for the current session. Enable daily schedules after selecting a display. They run while the app is visible, skip pending edits and exclude input and KVM.
 
 ## Using the Linux app
 
@@ -61,6 +80,20 @@ Keep the app running and select the target screen for automation. Only the first
 Each demo process starts fresh. Use the current device ID for physical commands. Profiles persist under `$XDG_CONFIG_HOME/msi-monitor` or `~/.config/msi-monitor`. The original profiles.json stays intact. Run `profile list` without a target to see unassigned profiles, then `--device ID profile assign NAME` to migrate one. Saving a name again replaces it for that display.
 
 JSON responses separate values, errors, unconfirmed writes and skipped commands. Exit codes are 0 for success, 1 for invalid requests or connection failures and 2 for partial errors or uncertain writes.
+
+## Build the Android APK
+
+Open [android](android/) in Android Studio and run it on an Android 8.0+ device, or use the Gradle wrapper from the repository root. The command-line build uses JDK 17, Android SDK Platform 35 and `ANDROID_HOME` pointing to the SDK. For installation, connect a device with USB debugging enabled and authorize it for ADB.
+
+```sh
+cd android
+./gradlew assembleDebug lintDebug
+adb install -r build/outputs/apk/debug/DisplayStudio-debug.apk
+```
+
+The debug APK is written to `android/build/outputs/apk/debug/DisplayStudio-debug.apk`. English and Russian follow the device language.
+
+After changing the Rust command schema, regenerate the Android snapshot from the repository root with `cargo run --quiet --bin msi-monitor -- schema > android/src/main/assets/settings.json`.
 
 ## Build
 

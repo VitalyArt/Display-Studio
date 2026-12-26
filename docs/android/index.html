@@ -1,0 +1,71 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Display Studio · Android</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101113;color:#f6f6f7;font:14px/1.35 -apple-system,BlinkMacSystemFont,Arial,sans-serif;display:grid;grid-template-columns:repeat(auto-fit,390px);gap:32px;padding:32px;justify-content:center}
+article{background:#1e1e1f;height:844px;position:relative;border-radius:28px;overflow:hidden;box-shadow:0 0 0 1px #3d3d3e}
+header,.row,nav,.actions,.bar{display:flex;align-items:center;justify-content:space-between;gap:7px}
+header{height:66px;padding:0 17px}h1{font-size:23px;letter-spacing:-.65px;margin:0}h2{font-size:17px;margin:0}b{font-weight:600}small,p{font-size:12px;color:#b5b5bb;margin:0}p{line-height:1.5}main{padding:0 14px 12px;height:706px;overflow:auto;scrollbar-width:none}
+section,.box{padding:15px;background:#262627;border:1px solid #38383a;border-radius:17px;margin-bottom:12px}
+button,a{font:inherit;color:#59adff;border:0;background:none;text-decoration:none;padding:0;cursor:pointer}button{font-weight:550}button.gray,.blue,.pill{background:#39393c;border-radius:10px;color:white;padding:10px 13px}
+.blue{background:#087efa;color:white}.pill{background:#16161b88;font-size:12px;padding:6px 11px}
+.bar{margin:19px 0 11px}.icon{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;color:#2294ff}
+b .icon{margin-right:8px}.scene{background:url(scene.jpg) center/cover;aspect-ratio:2.41;position:relative;border-radius:14px;overflow:hidden}
+.hero{text-align:center;background:linear-gradient(120deg,#303459,#35253a 53%,#332921);padding:21px 12px 16px;border-radius:21px;margin-bottom:12px}
+.monitor{width:88%;border:5px solid #121214;border-radius:9px;margin:auto;box-shadow:0 3px 12px #0003}
+.stand{width:72px;height:15px;margin:0 auto 10px;background:linear-gradient(90deg,transparent 34%,#807e87 34%,#c9c8cd 66%,transparent 66%);border-bottom:3px solid #bbb9bf}
+.hero h2{margin-bottom:3px}.hero .pill{display:inline-block;margin:10px 0}.hero p{color:#dedbe1}
+nav{position:absolute;bottom:0;height:72px;background:#262627;border-top:1px solid #39393b;width:100%;gap:0;padding:0 4px 5px}
+nav a{flex:1;text-align:center;color:#b9b9bf;font-size:11px}nav .icon{display:block;margin:0 auto 5px;color:inherit;width:24px;height:24px}
+nav .sel{color:#399dff}.track{background:#484849;height:5px;border-radius:8px;margin:18px 0 9px}.fill{height:100%;background:#0988ff;border-radius:8px;position:relative}.fill:after{content:'';width:19px;height:19px;background:white;position:absolute;right:-9px;top:-7px;border-radius:50%;box-shadow:0 1px 4px #0005}
+hr{border:0;border-top:1px solid #404043;margin:15px 0}.grid{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:7px}.tile{padding:6px;background:#343436;border-radius:11px;text-align:center;font-size:12px;color:#eee;overflow:hidden}.tile .scene{border-radius:7px;margin-bottom:7px;height:49px;aspect-ratio:auto}.chosen{box-shadow:inset 0 0 0 2px #168eff;color:#58aeff;background:#1b304c}.cold{filter:hue-rotate(-25deg) saturate(.8) brightness(1.15)}.warm{filter:sepia(.6) saturate(1.8)}.night{filter:brightness(.72) saturate(1.45)}
+.switch{display:inline-block;width:43px;height:25px;background:#545457;border-radius:25px;padding:3px}.switch:before{content:'';display:block;width:19px;height:19px;border-radius:50%;background:white}.on{background:#0786ff}.on:before{margin-left:auto}
+.actions{position:absolute;bottom:72px;left:0;right:0;background:#202021;padding:10px 15px;border-top:1px solid #38383a}.actions button{height:45px;flex:1}
+.edit main{height:640px}.compare:before{content:'';position:absolute;inset:0 50% 0 0;background:#17255560;border-right:2px solid white}.compare:after{content:'↔';color:#333;background:white;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:5px 8px;border-radius:50%}
+.scene .row{position:relative;padding:10px}.aim{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:32px Arial}.targets .tile{font:25px/40px Arial;background:#141923;padding:4px}.targets .chosen{background:#183054}
+.line{padding:11px 0;min-height:48px}.line+.line{border-top:1px solid #3a3a3b}.line span{color:#babbc1}.list{padding:4px 15px}.thumb{width:94px;height:63px;border-radius:9px;flex:none}.desc{flex:1;padding:3px 5px}.desc p{margin-top:4px}.time{font-size:30px;letter-spacing:-1px}.ok{color:#56d99a}.warn{color:#ffb453}.wide{width:100%;min-height:46px}.muted{color:#bbb}.sectionTitle{margin:17px 0 9px}
+@media(max-width:450px){body{padding:0;display:block}article{display:none;width:100%;height:100dvh;border-radius:0}article.open{display:block}main{height:calc(100dvh - 138px)}.edit main{height:calc(100dvh - 204px)}}
+</style>
+<body><script>
+const paths={
+ screen:'M3 4H21V17H3Z M12 17V21M7 21H17',
+ sun:'M12 7a5 5 0 1 0 .01 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1 1M18 18l1 1M5 19l1-1M18 6l1-1',
+ game:'M8 6h8q4 0 5 7l1 5q-1 4-6-1H8q-5 5-6 1l1-5q1-7 5-7M6 12h5M8.5 9.5v5M16 13h.1M18 10h.1',
+ cable:'M7 3h10v7l-3 3v4h-4v-4l-3-3ZM12 17v5M10 6v2M14 6v2',
+ more:'M4 12h.5M12 12h.5M20 12h.5',
+ sound:'M3 9h4l5-4v14l-5-4H3ZM16 9q3 3 0 6M19 6q5 6 0 12',
+ contrast:'M12 3a9 9 0 1 0 .01 0M12 3v18M15 5v14M18 7v10',
+ temp:'M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0M12 9v9',
+ eye:'M2 12Q12-3 22 12Q12 27 2 12M12 9a3 3 0 1 0 .01 0',
+ aim:'M12 4a8 8 0 1 0 .01 0M12 1v6M12 17v6M1 12h6M17 12h6',
+ profile:'M3 6h4m4 0h10M3 12h11m4 0h3M3 18h5m4 0h9M8 4h3v4H8ZM14 10h3v4h-3ZM8 16h3v4H8Z',
+ clock:'M12 3a9 9 0 1 0 .01 0M12 7v5l4 2',
+ log:'M2 12h5l3-8 4 16 3-8h5'}
+const icon=k=>'<svg class="icon" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>'
+const row=(a,b,cls='')=>'<div class="row '+cls+'">'+a+b+'</div>'
+const title=(k,s)=>'<b>'+icon(k)+s+'</b>'
+const scene=(cls='',inner='')=>'<div class="scene '+cls+'">'+inner+'</div>'
+const link=(i,text)=>'<a href="#'+i+'">'+text+'</a>'
+const toggle=on=>'<i class="switch '+(on?'on':'')+'"></i>'
+const slider=(k,s,n)=>row(title(k,s),'<b>'+n+'%</b>')+'<div class="track"><div class="fill" style="width:'+n+'%"></div></div>'
+const grid=(items,n=-1,cls='')=>'<div class="grid '+cls+'">'+items.map((x,i)=>'<div class="tile '+(n===i?'chosen':'')+'">'+x+'</div>').join('')+'</div>'
+const list=items=>'<section class="list">'+items.map(([a,b])=>row(a,'<span>'+b+'</span>','line')).join('')+'</section>'
+const nav=['Обзор','Картинка','Игры','Входы','Ещё']
+const headings=['Обзор','Изображение','Игры','Входы и звук','Ещё','Профили','Автоматизация','Диагностика']
+const preset=['Работа','Игры','Вечер']
+const colors=['','cold','warm']
+const hero='<div class="hero">'+scene('monitor')+'<div class="stand"></div><h2>MSI MAG401QR</h2><p>3440 × 1440 · 144 Гц · Демо</p><span class="pill">✓　Работа</span><p>USB-C　 ·　 KVM USB-B　 ·　 Sync выкл.</p></div>'
+const pages=[
+hero+'<section>'+slider('sun','Яркость',46)+'<hr>'+slider('sound','Громкость',50)+'</section>'+row('<h2>Профили</h2>',link(5,'Все профили ›'),'bar')+grid(preset.map((x,i)=>scene(colors[i])+x),0),
+scene('compare',row('<span class="pill">До</span>','<span class="pill">После</span>'))+'<br><section>'+slider('sun','Яркость',65)+'<hr>'+slider('contrast','Контрастность',52)+'</section><section>'+title('temp','Температура')+'<br><br>'+grid(['Холодная','Обычная','Тёплая','Своя'].map((x,i)=>scene(['cold','','warm','night'][i])+x),1)+'<hr>'+row(title('eye','Защита глаз'),toggle(false))+'</section>',
+scene('','<span class="aim">⦿</span><span class="pill" style="position:absolute;bottom:10px;left:10px">Ⅱ　Пауза</span>')+'<br><section>'+row(title('aim','Экранный прицел'),'<button>Выкл.</button>')+'<br>'+grid(['⌖','╋','✛','×','⦿','⊹'],4,'targets')+'<br>'+grid(['Белый','Красный','Авто'],0)+'</section><section>'+title('game','Режим игры')+'<br><br>'+grid(['Свой','FPS','Гонки','RTS','RPG'].map((x,i)=>scene(['','cold','warm','night',''][i])+x),1)+'</section>'+list([['Adaptive Sync',toggle(true)],['Время отклика','Быстро ›']]),
+'<section>'+title('cable','Источник сигнала')+'<br><br>'+grid(['HDMI 1','HDMI 2','DP','USB-C'],3)+'<hr>'+row('<b>KVM</b>','<small>Клавиатура и мышь</small>')+'<br>'+grid(['Авто','USB-B','USB-C'],1)+'</section><section>'+slider('sound','Громкость',50)+'</section><section>'+title('screen','Режим экрана')+'<br><br>'+scene('', '<div style="position:absolute;right:8px;bottom:8px;width:35%;border:2px solid white;border-radius:8px">'+scene('cold')+'</div>')+'<br>'+grid(['Один','PIP','PBP'],1)+'</section>'+list([['Источник PIP','HDMI 1 ›'],['Положение','Справа внизу ›']]),
+'<section>'+row(title('screen','MSI MAG401QR'),'<button>Сменить</button>')+'<p style="margin:10px 0 0 29px">Демонстрационный режим</p></section>'+list([[link(5,title('profile','Профили')),'3　›'],[link(6,title('clock','Автоматизация')),'2　›'],[link(7,title('log','Диагностика')),'›']])+'<h2 class="sectionTitle">Управление</h2>'+list([['Применять сразу',toggle(false)],['Обновить значения','↻']])+'<p>Когда режим выключен, изменения можно проверить перед отправкой на монитор.</p>',
+'<p class="sectionTitle">MSI MAG401QR · Демо</p>'+preset.map((x,i)=>'<section>'+row(scene('thumb '+colors[i]),'<div class="desc"><b>'+x+'</b><p>'+['Яркость 46% · Обычная','Яркость 85% · FPS','Яркость 27% · Тёплая'][i]+'</p></div><button>•••</button>')+'<hr>'+row('<small>'+['Активен','4 настройки','3 настройки'][i]+'</small>',i?'<button>Просмотр</button>':'<span class="ok">✓</span>')+'</section>').join('')+'<button class="blue wide">Сохранить текущие настройки</button>',
+'<section>'+row(title('clock','По расписанию'),toggle(true))+'<hr><p>Правила работают, пока приложение открыто и выбран этот монитор. Вход и KVM сохраняют свои значения.</p></section>'+['09:00','20:30'].map((x,i)=>'<section>'+row('<div><b class="time">'+x+'</b><p>Ежедневно · '+preset[i*2]+'</p></div>',scene('thumb '+colors[i*2]))+'</section>').join('')+'<button class="blue wide">Добавить правило</button>',
+'<section>'+row(title('screen','MSI MAG401QR'),'<span class="ok">Подключён</span>')+'<p style="margin:12px 0">USB HID · 1462:3fa4</p>'+row('<b>Доступно настроек</b>','<b>26 из 30</b>')+'<div class="track"><div style="background:#43c997;width:86.67%;height:100%"></div></div></section><h2 class="sectionTitle">Журнал</h2>'+list(['Громкость','Цвет прицела','AI Vision','Ночное видение'].map((x,i)=>['<div><b>'+x+'</b><p>'+(i===3?'Неизвестный ответ':'Нет ответа от монитора')+'</p></div>','<small>12:4'+(8-i)+'</small>']))+'<button class="blue wide">Повторить чтение</button>'
+]
+document.body.innerHTML=pages.map((content,i)=>'<article id="'+i+'" class="'+(i===1?'edit':'')+'"><header><h1>'+headings[i]+'</h1>'+(i>4?link(4,'‹ Ещё'):link(4,'Демо ▾'))+'</header><main>'+content+'</main>'+(i===1?'<div class="actions"><button class="gray">Отменить</button><button class="blue">Применить · 2</button></div>':'')+'<nav>'+nav.map((x,j)=>'<a class="'+(Math.min(i,4)===j?'sel':'')+'" href="#'+j+'">'+icon(['screen','sun','game','cable','more'][j])+x+'</a>').join('')+'</nav></article>').join('')
+function openScreen(){document.querySelectorAll('article').forEach(el=>el.classList.toggle('open',el.id===(location.hash.slice(1)||'0')))}
+onhashchange=openScreen
+openScreen()
+</script></body></html>

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Control external monitors on Apple silicon Macs and Linux. Per-display profiles, DDC/CI and experimental MSI USB controls.">
+<meta name="description" content="Control external monitors on macOS, Linux and Android. Per-display profiles, DDC/CI and experimental MSI USB controls.">
 <meta property="og:title" content="Display Studio">
 <meta property="og:image" content="https://vitalyart.github.io/Display-Studio/overview-en.png">
-<title>Display Studio — Monitor controls for Mac and Linux</title>
+<title>Display Studio — Monitor controls for Mac, Linux and Android</title>
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="style.css">
 <script defer src="app.js"></script>
@@ -14,6 +14,7 @@
 <body>
 <header><nav>
 <a class="brand" href="#"><img src="icon.png" alt="" width="38" height="38">Display Studio</a>
+<a class="wide" href="#android">Android</a>
 <a class="wide" href="#support" data-ru="Совместимость">Compatibility</a>
 <a href="https://github.com/VitalyArt/Display-Studio">GitHub</a>
 <button id="language" aria-label="English / Русский">RU</button>
@@ -21,9 +22,9 @@
 <main>
 <section class="hero">
 <div>
-<p class="kicker">macOS &nbsp; / &nbsp; Linux</p>
+<p class="kicker">macOS &nbsp; / &nbsp; Linux &nbsp; / &nbsp; <a href="#android">Android</a></p>
 <h1 data-ru="Каждый экран по-своему.">Every display.<br>Your way.</h1>
-<p data-ru="Настройте яркость, контрастность и звук для каждого монитора. Сохраняйте профили в приложении для macOS и Linux.">Set brightness, contrast and volume for each monitor. Save your favorite settings in the desktop app for macOS and Linux.</p>
+<p data-ru="Настройте яркость, контрастность и звук для каждого монитора. Сохраняйте профили на Mac, Linux и Android.">Set brightness, contrast and volume for each monitor. Save profiles on Mac, Linux and Android.</p>
 <a class="primary" href="#download" data-ru="Как установить">Get Display Studio</a>
 <a class="next" href="#features" data-ru="Возможности ↓">Explore features ↓</a>
 </div>
@@ -40,18 +41,36 @@
 <img loading="lazy" data-shot="gaming" src="gaming-en.png" alt="Crosshair and game mode previews" data-alt="Прицел и игровые режимы" width="640" height="660"></article>
 </div>
 </section>
+<section id="android">
+<h2 data-ru="Управляйте монитором с Android.">Control your monitor from Android.</h2>
+<p data-ru="Сравните изображение до и после правок, выберите прицел и сохраните профиль. Расписание действует, пока приложение открыто на экране.">Drag the divider to compare picture settings, choose a crosshair and save a profile. Daily schedules run while the app is visible.</p>
+<div class="phones">
+<img loading="lazy" data-shot="android-overview" src="android-overview-en.png" alt="Android overview with brightness, volume and profiles" data-alt="Обзор на Android с яркостью, громкостью и профилями" width="390" height="844">
+<img loading="lazy" data-shot="android-picture" src="android-picture-en.png" alt="Android before and after comparison" data-alt="Сравнение до и после на Android" width="390" height="844">
+<img loading="lazy" data-shot="android-gaming" src="android-gaming-en.png" alt="Android crosshair and game mode selection" data-alt="Выбор прицела и игрового режима на Android" width="390" height="844">
+</div>
+<p data-ru="На Android 8.0 и новее все 30 настроек можно попробовать в деморежиме. Для подключения нужен USB Host и контроллер MSI USB HID 1462:3fa4. Работа с физическим монитором на Android пока не проверена.">Explore all 30 settings in demo mode on Android 8.0 or later. Hardware control requires USB host support and an MSI USB HID controller (1462:3fa4). Android hardware testing is pending.</p>
+<a class="primary" href="https://github.com/VitalyArt/Display-Studio/releases/download/android-v0.1.0-beta.1/Display-Studio-Android-v0.1.0-beta.1-debug.apk" data-ru="Скачать APK · бета 1 (debug)">Download APK · Beta 1 (debug)</a>
+<a class="next" href="https://github.com/VitalyArt/Display-Studio/releases/tag/android-v0.1.0-beta.1" data-ru="Описание и SHA-256">Release notes and SHA-256</a>
+<a class="next" href="https://github.com/VitalyArt/Display-Studio#build-the-android-apk" data-ru="Сборка и установка APK">Build and install the APK</a>
+</section>
 <section id="support">
 <h2 data-ru="Что поддерживается?">Will it work?</h2>
 <div class="pair">
 <div><h3>DDC/CI</h3><p data-ru="На Mac нужен m1ddc, на Linux — ddcutil и доступ к шине I²C. Яркость, контрастность, громкость и выбор входа зависят от монитора, кабеля и адаптера. Аппаратная проверка ещё не завершена.">Install m1ddc on Mac or ddcutil with I²C access on Linux. Brightness, contrast, volume and input switching depend on the display, cable and adapter. Hardware verification is pending.</p></div>
-<div><h3>MSI MAG401QR</h3><p data-ru="По USB-C прочитаны 26 из 30 параметров. Запись на монитор пока не проверена. Сначала попробуйте деморежим.">USB-C testing confirmed 26 of 30 reads. Writes to a physical monitor remain unverified. Start with the demo.</p></div>
+<div><h3>MSI MAG401QR</h3><p data-ru="На Mac по USB-C прочитаны 26 из 30 параметров. Запись на монитор пока не проверена. Сначала попробуйте деморежим.">Mac testing over USB-C confirmed 26 of 30 reads. Writes to a physical monitor remain unverified. Start with the demo.</p></div>
 </div>
 </section>
 <section id="download">
 <h2 data-ru="Установка.">Get started.</h2>
 <div id="assets"></div>
+<a class="next" href="https://github.com/VitalyArt/Display-Studio/releases/download/android-v0.1.0-beta.1/Display-Studio-Android-v0.1.0-beta.1-debug.apk" data-ru="Android 8.0+ · Скачать APK (бета, debug)">Android 8.0+ · Download APK (beta, debug)</a>
 <a class="primary" href="https://github.com/VitalyArt/Display-Studio#build" data-ru="Собрать из исходников">Build from source</a>
 <a class="next" href="https://github.com/VitalyArt/Display-Studio/releases" data-ru="Все версии ↗">All releases ↗</a>
+<details><summary data-ru="Как установить приложение на Android?">How do I install on Android?</summary>
+<p data-ru="Скачайте APK на устройство с Android 8.0 или новее. Откройте файл и нажмите «Установить». Для проверки без монитора нажмите «Открыть демо».">Download the APK on an Android 8.0+ device, open the file and tap Install. Choose Open demo to try it without a monitor.</p>
+<p data-ru="Подключите USB-порт монитора для связи с компьютером к Android-устройству кабелем с передачей данных. Нажмите «Поиск», выберите монитор и разрешите доступ к USB.">Connect the monitor’s upstream USB port to your Android device with a data cable. Tap Scan, select your monitor and grant USB access.</p>
+<a class="next" href="https://github.com/VitalyArt/Display-Studio#build-the-android-apk" data-ru="Команды сборки и установки APK ↗">APK build and installation commands ↗</a></details>
 <details><summary data-ru="Как установить на Mac?">How do I install on Mac?</summary><p data-ru="Нужен Mac с Apple Silicon и macOS 14 или новее. Перенесите приложение из DMG в «Программы». Подпись локальная, без нотарификации Apple. Если macOS блокирует запуск, проверьте источник и SHA-256. Для доверенной копии откройте «Конфиденциальность и безопасность» и разрешите запуск этого приложения.">Requires Apple silicon and macOS 14 or later. Drag the app from the DMG into Applications. Builds are ad hoc signed without Apple notarization. If macOS blocks launch, verify the source and SHA-256 first. For a trusted copy, use Open Anyway in Privacy &amp; Security.</p></details>
 <details><summary data-ru="Как установить приложение на Linux?">How do I install the Linux app?</summary>
 <p data-ru="Для Ubuntu 24.04 и Debian 13 доступны пакеты DEB. Узнайте архитектуру системы командой ниже и скачайте соответствующий файл (amd64 или arm64).">On Ubuntu 24.04 or Debian 13, run this command to identify your architecture, then download the matching DEB (amd64 or arm64).</p>
@@ -62,7 +81,7 @@
 <code>display-studio-gui --demo</code>
 <p><a href="https://github.com/VitalyArt/Display-Studio/blob/main/docs/linux.md" data-ru="Руководство по Linux (на английском)">Linux guide</a></p></details>
 <details><summary data-ru="Как попробовать консольную версию на Linux?">How do I try the Linux CLI?</summary><p data-ru="Скачайте архив Linux CLI для своего процессора, распакуйте его и из этой папки выполните команду для чтения настроек виртуального монитора.">Extract the Linux CLI archive for your CPU, then run this command from the extracted directory to read the demo monitor’s settings.</p><code>./display-studio --demo status</code></details>
-<details><summary data-ru="Почему монитор не найден?">Why is my screen missing?</summary><p data-ru="Включите DDC/CI в меню экрана и проверьте подключение без док-станции. Для MSI HID требуется USB-кабель с передачей данных.">Enable DDC/CI in the monitor menu and try connecting without a dock. MSI HID requires a data-capable USB connection.</p></details>
+<details><summary data-ru="Почему монитор не найден?">Why is my screen missing?</summary><p data-ru="На Mac и Linux включите DDC/CI в меню экрана и проверьте подключение без док-станции. Для MSI HID требуется USB-кабель с передачей данных.">On Mac and Linux, enable DDC/CI in the monitor menu and try connecting without a dock. MSI HID requires a data-capable USB connection.</p></details>
 </section>
 </main>
 <footer><span data-ru="Независимый проект VitalyArt. Не связан с MSI.">Independent software by VitalyArt. Not affiliated with MSI.</span><a href="https://github.com/VitalyArt/Display-Studio/issues" data-ru="Сообщить об ошибке">Report an issue</a></footer>

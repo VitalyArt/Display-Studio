@@ -1,0 +1,277 @@
+[
+  {
+    "code": "00200",
+    "id": "game",
+    "labels": [
+      "User",
+      "FPS",
+      "Racing",
+      "RTS",
+      "RPG"
+    ],
+    "max": 4
+  },
+  {
+    "code": "00240",
+    "id": "hdcr",
+    "labels": [
+      "Off",
+      "On"
+    ],
+    "max": 1
+  },
+  {
+    "code": "00280",
+    "id": "adaptive-sync",
+    "labels": [
+      "Off",
+      "On"
+    ],
+    "max": 1
+  },
+  {
+    "code": "00230",
+    "id": "motion",
+    "labels": [
+      "Off",
+      "On"
+    ],
+    "max": 1
+  },
+  {
+    "code": "00250",
+    "id": "fps",
+    "labels": [
+      "Off",
+      "On"
+    ],
+    "max": 1
+  },
+  {
+    "code": "00260",
+    "id": "timer",
+    "labels": [
+      "Off",
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "max": 4
+  },
+  {
+    "code": "00270",
+    "id": "crosshair",
+    "labels": [
+      "Off",
+      "Crosshair 1",
+      "Crosshair 2",
+      "Crosshair 3",
+      "Crosshair 4",
+      "Crosshair 5",
+      "Crosshair 6"
+    ],
+    "max": 6
+  },
+  {
+    "code": "00271",
+    "id": "crosshair-color",
+    "labels": [
+      "White",
+      "Red",
+      "Auto"
+    ],
+    "max": 2
+  },
+  {
+    "code": "002A0",
+    "id": "scope",
+    "labels": [
+      "Off",
+      "On"
+    ],
+    "max": 1
+  },
+  {
+    "code": "002B0",
+    "id": "ai-vision",
+    "labels": [
+      "Off",
+      "On"
+    ],
+    "max": 1
+  },
+  {
+    "code": "00810",
+    "id": "osd-opacity",
+    "labels": [],
+    "max": 5
+  },
+  {
+    "code": "00830",
+    "id": "info",
+    "labels": [
+      "Off",
+      "On"
+    ],
+    "max": 1
+  },
+  {
+    "code": "00430",
+    "id": "temperature",
+    "labels": [
+      "Cool",
+      "Normal",
+      "Warm",
+      "Custom"
+    ],
+    "max": 3
+  },
+  {
+    "code": "00220",
+    "id": "response",
+    "labels": [
+      "Normal",
+      "Fast",
+      "Fastest"
+    ],
+    "max": 2
+  },
+  {
+    "code": "002;0",
+    "id": "night",
+    "labels": [
+      "Off",
+      "Normal",
+      "Strong",
+      "Strongest",
+      "AI"
+    ],
+    "max": 4
+  },
+  {
+    "code": "00310",
+    "id": "eye",
+    "labels": [
+      "Off",
+      "On"
+    ],
+    "max": 1
+  },
+  {
+    "code": "00600",
+    "id": "pip",
+    "labels": [
+      "Off",
+      "PIP",
+      "PBP"
+    ],
+    "max": 2
+  },
+  {
+    "code": "00620",
+    "id": "pip-source",
+    "labels": [
+      "HDMI 1",
+      "HDMI 2",
+      "DisplayPort",
+      "USB-C"
+    ],
+    "max": 3
+  },
+  {
+    "code": "00610",
+    "id": "pbp-source",
+    "labels": [
+      "HDMI 1",
+      "HDMI 2",
+      "DisplayPort",
+      "USB-C"
+    ],
+    "max": 3
+  },
+  {
+    "code": "00630",
+    "id": "pip-size",
+    "labels": [
+      "Small",
+      "Medium",
+      "Large"
+    ],
+    "max": 2
+  },
+  {
+    "code": "00640",
+    "id": "pip-position",
+    "labels": [
+      "Top left",
+      "Top right",
+      "Bottom left",
+      "Bottom right"
+    ],
+    "max": 3
+  },
+  {
+    "code": "00431",
+    "id": "red",
+    "labels": [],
+    "max": 100
+  },
+  {
+    "code": "00432",
+    "id": "green",
+    "labels": [],
+    "max": 100
+  },
+  {
+    "code": "00433",
+    "id": "blue",
+    "labels": [],
+    "max": 100
+  },
+  {
+    "code": "00420",
+    "id": "sharpness",
+    "labels": [],
+    "max": 5
+  },
+  {
+    "code": "00410",
+    "id": "contrast",
+    "labels": [],
+    "max": 100
+  },
+  {
+    "code": "00400",
+    "id": "brightness",
+    "labels": [],
+    "max": 100
+  },
+  {
+    "code": "00870",
+    "id": "volume",
+    "labels": [],
+    "max": 100
+  },
+  {
+    "code": "00500",
+    "id": "input",
+    "labels": [
+      "HDMI 1",
+      "HDMI 2",
+      "DisplayPort",
+      "USB-C"
+    ],
+    "max": 3
+  },
+  {
+    "code": "008>0",
+    "id": "kvm",
+    "labels": [
+      "Auto",
+      "USB-B",
+      "USB-C"
+    ],
+    "max": 2
+  }
+]

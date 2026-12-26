@@ -2,7 +2,8 @@ const lang = new URLSearchParams(location.search).get('lang') || navigator.langu
 const ru = lang.toLowerCase().startsWith('ru')
 document.documentElement.lang = ru ? 'ru' : 'en'
 if (ru) {
-  document.title = 'Display Studio — Управление мониторами на Mac и Linux'
+  document.title = 'Display Studio — Управление мониторами на Mac, Linux и Android'
+  document.querySelector('meta[name="description"]').content = 'Управление внешними мониторами на macOS, Linux и Android. Профили, DDC/CI и экспериментальное управление MSI по USB.'
   document.querySelectorAll('[data-ru]').forEach(el => { el.textContent = el.dataset.ru })
   document.querySelectorAll('[data-shot]').forEach(el => {
     el.src = el.dataset.shot + '-ru.png'

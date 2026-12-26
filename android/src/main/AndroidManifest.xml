@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <permission android:name="art.vitaly.displaystudio.permission.USB_RESULT" android:protectionLevel="signature"/>
+    <uses-permission android:name="art.vitaly.displaystudio.permission.USB_RESULT"/>
+    <uses-feature android:name="android.hardware.usb.host" android:required="false"/>
+    <application android:icon="@drawable/icon" android:label="Display Studio" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity android:configChanges="orientation|screenSize|keyboardHidden" android:name=".Studio" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

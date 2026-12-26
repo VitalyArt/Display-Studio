@@ -14,6 +14,8 @@ def snapshot(releases):
         if release["draft"]:
             continue
         tag = release["tag_name"]
+        if tag.startswith("android-v"):
+            continue
         data = resolve({"RELEASE_TAG": tag})
         channel = data["channel"]
         if release["prerelease"] != (channel == "beta"):

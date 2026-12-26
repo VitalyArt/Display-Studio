@@ -20,6 +20,9 @@ class Versions(unittest.TestCase):
         with self.assertRaises(KeyError):
             snapshot([dict(draft=False, prerelease=True, tag_name="v0.1.0-beta.1", assets=[])])
 
+    def test_android_release_has_no_desktop_feed(self):
+        self.assertEqual(snapshot([dict(draft=False, tag_name="android-v0.1.0-beta.1")]), {})
+
     def test_both_channels(self):
         def release(tag, channel):
             prefix = "Display-Studio-" + tag

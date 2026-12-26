@@ -1,0 +1,188 @@
+package art.vitaly.displaystudio;
+
+import android.app.*;
+import android.content.*;
+import android.hardware.usb.*;
+import android.os.*;
+import android.webkit.*;
+import org.json.*;
+import java.io.*;
+import java.util.concurrent.*;
+
+public final class Studio extends Activity {
+    private static final String PERMISSION = "art.vitaly.displaystudio.USB_PERMISSION";
+    private final ExecutorService worker = Executors.newSingleThreadExecutor();
+    private UsbManager manager;
+    private WebView web;
+    private JSONArray schema;
+    private UsbDevice pending, selected;
+
+    private String asset(String name) throws IOException {
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(getAssets().open(name)))) {
+            StringBuilder text = new StringBuilder();
+            String line;
+            while ((line = reader.readLine()) != null) text.append(line).append('\n');
+            return text.toString();
+        }
+    }
+
+    private String sceneUri() throws IOException {
+        try (InputStream input = getAssets().open("scene.jpg");
+             ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[8192];
+            int count;
+            while ((count = input.read(buffer)) != -1) bytes.write(buffer, 0, count);
+            return "data:image/jpeg;base64," + android.util.Base64.encodeToString(
+                bytes.toByteArray(), android.util.Base64.NO_WRAP);
+        }
+    }
+
+    private void event(String name, Object data) {
+        runOnUiThread(() -> {
+            if (!isDestroyed()) web.evaluateJavascript("receive('" + name + "'," + JSONObject.wrap(data) + ")", null);
+        });
+    }
+
+    private final BroadcastReceiver receiver = new BroadcastReceiver() {
+        public void onReceive(Context context, Intent intent) {
+            if (PERMISSION.equals(intent.getAction()) && pending != null) {
+                UsbDevice device = pending;
+                pending = null;
+                if (manager.hasPermission(device)) connect(device);
+                else event("denied", false);
+            } else if (UsbManager.ACTION_USB_DEVICE_DETACHED.equals(intent.getAction())) {
+                UsbDevice device = intent.getParcelableExtra(UsbManager.EXTRA_DEVICE);
+                if (device != null && (device.equals(selected) || device.equals(pending))) {
+                    pending = selected = null;
+                    event("detached", false);
+                }
+            }
+        }
+    };
+
+    private void connect(UsbDevice device) {
+        selected = device;
+        String serial = null;
+        try { serial = device.getSerialNumber(); } catch (SecurityException ignored) {}
+        JSONArray info = new JSONArray();
+        info.put(device.getDeviceName());
+        info.put(serial == null || serial.matches("0*") ? "" : serial);
+        event("connected", info);
+    }
+
+    private static boolean compatible(UsbDevice d) {
+        return d != null && d.getVendorId() == 0x1462 && d.getProductId() == 0x3fa4;
+    }
+
+    public final class Bridge {
+        @JavascriptInterface public String scan() {
+            JSONArray devices = new JSONArray();
+            if (manager != null) for (UsbDevice d : manager.getDeviceList().values()) {
+                if (compatible(d)) devices.put(d.getDeviceName());
+            }
+            return devices.toString();
+        }
+
+        @JavascriptInterface public void select(String path) {
+            runOnUiThread(() -> {
+                selected = pending = null;
+                if (path.isEmpty()) return;
+                UsbDevice device = manager.getDeviceList().get(path);
+                if (!compatible(device)) {
+                    event("detached", false);
+                    return;
+                }
+                if (manager.hasPermission(device)) connect(device);
+                else {
+                    pending = device;
+                    Intent reply = new Intent(PERMISSION).setPackage(getPackageName());
+                    manager.requestPermission(device, PendingIntent.getBroadcast(Studio.this, 0,
+                        reply, PendingIntent.FLAG_IMMUTABLE));
+                }
+            });
+        }
+
+        @JavascriptInterface public void transfer(int ticket, String changes) {
+            runOnUiThread(() -> {
+                UsbDevice target = selected;
+                worker.execute(() -> execute(target, ticket, changes));
+            });
+        }
+    }
+
+    private void execute(UsbDevice device, int ticket, String changes) {
+        JSONObject values = new JSONObject();
+        JSONObject errors = new JSONObject();
+        try {
+            JSONObject request = new JSONObject(changes);
+            if (device == null || !manager.hasPermission(device)) throw new IOException("USB disconnected");
+            try (Monitor monitor = Monitor.open(manager, device)) {
+                for (int i = 0; i < schema.length(); i++) {
+                    JSONObject feature = schema.getJSONObject(i);
+                    String id = feature.getString("id");
+                    String code = feature.getString("code");
+                    int max = feature.getInt("max");
+                    if (request.length() > 0 && !request.has(id)) continue;
+                    try {
+                        int value;
+                        if (request.has(id)) {
+                            int wanted = request.getInt(id);
+                            if (wanted < 0 || wanted > max) throw new IOException("Invalid value");
+                            value = monitor.apply(code, wanted, max);
+                        } else value = monitor.read(code, max);
+                        values.put(id, value);
+                    } catch (IOException e) {
+                        errors.put(id, e.getMessage());
+                        if (request.length() > 0) break;
+                    }
+                }
+            }
+        } catch (Exception e) {
+            errors = new JSONObject(java.util.Collections.singletonMap("USB", e.toString()));
+        }
+        event("result", new JSONArray().put(ticket).put(values).put(errors));
+    }
+
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
+        manager = getSystemService(UsbManager.class);
+        IntentFilter filter = new IntentFilter(PERMISSION);
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(receiver, filter, RECEIVER_NOT_EXPORTED);
+        else registerLegacyReceiver(filter);
+        registerReceiver(receiver, new IntentFilter(UsbManager.ACTION_USB_DEVICE_DETACHED));
+        web = new WebView(this);
+        setContentView(web);
+        web.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return true;
+            }
+        });
+        web.setWebChromeClient(new WebChromeClient());
+        WebSettings settings = web.getSettings();
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
+        settings.setBlockNetworkLoads(true);
+        settings.setDomStorageEnabled(true);
+        settings.setJavaScriptEnabled(true);
+        web.addJavascriptInterface(new Bridge(), "Android");
+        try {
+            schema = new JSONArray(asset("settings.json"));
+            String page = asset("index.html").replace("/*STYLE*/", asset("studio.css"))
+                .replace("scene.jpg", sceneUri())
+                .replace("/*SCHEMA*/", schema.toString()).replace("/*APP*/", asset("studio.js"));
+            web.loadDataWithBaseURL("https://studio.invalid/", page, "text/html", "UTF-8", null);
+        } catch (Exception e) { throw new IllegalStateException(e); }
+    }
+
+    @android.annotation.SuppressLint("UnspecifiedRegisterReceiverFlag")
+    private void registerLegacyReceiver(IntentFilter filter) {
+        registerReceiver(receiver, filter, "art.vitaly.displaystudio.permission.USB_RESULT", null);
+    }
+
+    @Override protected void onDestroy() {
+        unregisterReceiver(receiver);
+        worker.shutdown();
+        web.destroy();
+        super.onDestroy();
+    }
+}

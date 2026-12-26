@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>CFBundleExecutable</key><string>DisplayStudio</string>
+<key>CFBundleIdentifier</key><string>org.mag401qr.MSIDisplay</string>
+<key>CFBundleIconFile</key><string>Display</string>
+<key>CFBundleName</key><string>Display Studio</string>
+<key>CFBundleDevelopmentRegion</key><string>en</string>
+<key>SUPublicEDKey</key><string>rZd9ghgvvUdVNAss3oT/p7V7c6TFdo6W33vOSdxDd2A=</string>
+<key>SURequireSignedFeed</key><true/>
+<key>SUVerifyUpdateBeforeExtraction</key><true/>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>NSHighResolutionCapable</key><true/>
+</dict></plist>

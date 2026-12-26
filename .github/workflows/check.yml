@@ -1,0 +1,97 @@
+name: Build
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  packages:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Resolve tag and prepare Rust
+        run: |
+          set -eu
+          python3 scripts/release/identity.py > /tmp/display-version
+          echo "DISPLAY_VERSION=$(cat /tmp/display-version)" >> "$GITHUB_ENV"
+          echo "BASE=$(python3 scripts/release/identity.py base)" >> "$GITHUB_ENV"
+          rustup update stable
+          rustup default stable
+          rustup component add clippy rustfmt
+      - name: Test
+        run: |
+          cargo fmt --check
+          make test
+          python3 -m unittest discover -s scripts/release
+          cargo build --release --locked
+          target/release/msi-monitor --version | grep -Fx "Display Studio $DISPLAY_VERSION"
+          target/release/msi-monitor --demo set brightness=42
+          mkdir -p release
+      - if: runner.os == 'Linux'
+        run: |
+          mkdir package
+          cp target/release/msi-monitor package/display-studio
+          ln -s display-studio package/msi-monitor
+          cp README.md LICENSE package/
+          archive="release/$BASE-linux-$(uname -m).tar.gz"
+          tar czf "$archive" -C package .
+          mkdir unpacked
+          tar xzf "$archive" -C unpacked
+          unpacked/display-studio --demo status brightness
+      - if: runner.os == 'macOS'
+        run: |
+          make smoke render-test dmg
+          DISPLAY_LANGUAGE=ru build/render-test
+          codesign --verify --deep --strict "build/Display Studio.app"
+          hdiutil verify "build/$BASE-arm64.dmg"
+          cp "build/$BASE-arm64.dmg" release/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-${{ matrix.os }}
+          path: release/
+          if-no-files-found: error
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: packages
+    runs-on: macos-15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: package-*
+          merge-multiple: true
+          path: release
+      - run: make build/Sparkle/Sparkle.xcframework
+      - run: python3 scripts/release/sign.py
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+      - name: Publish complete release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          base=$(python3 scripts/release/identity.py base)
+          channel=$(python3 scripts/release/identity.py channel)
+          cd release
+          shasum -a 256 "$base-arm64.dmg" "$base-linux-x86_64.tar.gz" "$base-linux-arm64.tar.gz" "$channel.xml" > SHA256SUMS
+          shasum -a 256 -c SHA256SUMS
+          flags=()
+          if [ "$channel" = beta ]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft "${flags[@]}" --generate-notes --title "Display Studio $GITHUB_REF_NAME" ./*
+          gh release edit "$GITHUB_REF_NAME" --draft=false
+  publish:
+    needs: release
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml

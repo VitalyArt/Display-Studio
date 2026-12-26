@@ -1,0 +1,25 @@
+/target/
+/build/
+.DS_Store
+
+# Local settings and credentials
+.env
+.env.*
+!.env.example
+*.p12
+*.p8
+*.key
+*.pem
+xcuserdata/
+*.xcuserstate
+.idea/
+.venv/
+__pycache__/
+
+# Local installers and extracted vendor files
+*.dmg
+*.app/
+*.zip
+*.dll
+*.exe
+/release/

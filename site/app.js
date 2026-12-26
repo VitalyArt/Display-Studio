@@ -1,0 +1,36 @@
+const lang = new URLSearchParams(location.search).get('lang') || navigator.language
+const ru = lang.toLowerCase().startsWith('ru')
+document.documentElement.lang = ru ? 'ru' : 'en'
+if (ru) {
+  document.title = 'Display Studio — Управление мониторами на Mac и Linux'
+  document.querySelectorAll('[data-ru]').forEach(el => { el.textContent = el.dataset.ru })
+  document.querySelectorAll('[data-shot]').forEach(el => {
+    el.src = el.dataset.shot + '-ru.png'
+    el.alt = el.dataset.alt
+  })
+}
+const toggle = document.querySelector('#language')
+toggle.textContent = ru ? 'EN' : 'RU'
+toggle.onclick = () => { location.search = ru ? '?lang=en' : '?lang=ru' }
+
+async function downloads() {
+  const response = await fetch('releases.json', {cache:'no-cache'})
+  if (!response.ok) return
+  const releases = await response.json()
+  for (const channel of ['stable', 'beta']) {
+    const data = releases[channel]
+    if (!data) continue
+    const row = document.createElement('div')
+    const title = document.createElement('strong')
+    title.textContent = data.version + ' · ' + (channel === 'beta' ? 'Public Beta' : 'Stable')
+    row.append(title,document.createElement('br'))
+    for (const [key, label] of Object.entries({mac:'macOS · Apple silicon',x64:'Linux x86_64',arm:'Linux ARM64',checksum:'SHA-256'})) {
+      const link = document.createElement('a')
+      link.textContent = label
+      link.href = data[key]
+      row.append(link)
+    }
+    document.querySelector('#assets').append(row)
+  }
+}
+downloads().catch(() => console.warn('Release data temporarily unavailable'))

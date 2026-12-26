@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Control external monitors on Apple silicon Macs and Linux. Per-display profiles, DDC/CI and experimental MSI USB controls.">
+<meta property="og:title" content="Display Studio">
+<meta property="og:image" content="https://vitalyart.github.io/Display-Studio/overview-en.png">
+<title>Display Studio — Monitor controls for Mac and Linux</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><nav>
+<a class="brand" href="#"><img src="icon.png" alt="" width="38" height="38">Display Studio</a>
+<a class="wide" href="#support" data-ru="Совместимость">Compatibility</a>
+<a href="https://github.com/VitalyArt/Display-Studio">GitHub</a>
+<button id="language" aria-label="English / Русский">RU</button>
+</nav></header>
+<main>
+<section class="hero">
+<div>
+<p class="kicker">macOS &nbsp; / &nbsp; Linux</p>
+<h1 data-ru="Каждый экран по-своему.">Every display.<br>Your way.</h1>
+<p data-ru="Настройте яркость, контрастность и звук для каждого монитора. Сохраняйте профили в приложении для Mac или через командную строку Linux.">Set brightness, contrast and volume for each monitor. Save your favorite settings in a native Mac app or from the Linux command line.</p>
+<a class="primary" href="#download" data-ru="Как установить">Get Display Studio</a>
+<a class="next" href="#features" data-ru="Возможности ↓">Explore features ↓</a>
+</div>
+<figure><img data-shot="overview" src="overview-en.png" alt="Display Studio overview" data-alt="Обзор Display Studio" width="700" height="780"></figure>
+</section>
+<section id="features">
+<h2 data-ru="Настройки в деталях.">See what changes.</h2>
+<div class="pair">
+<article><h3 data-ru="Сравните до и после.">Compare before and after.</h3>
+<p data-ru="Оцените изменения в симуляции и примените их, когда будете готовы. Для каждого монитора можно сохранить свои профили.">Preview edits in a simulation before applying them. Keep separate profiles for each screen.</p>
+<img loading="lazy" data-shot="picture" src="picture-en.png" alt="Picture comparison in demo mode" data-alt="Сравнение изображения в деморежиме" width="640" height="660"></article>
+<article><h3 data-ru="Игровые функции MSI.">Fine-tune your MSI.</h3>
+<p data-ru="В деморежиме можно оценить варианты прицела и время отклика. Управление по USB зависит от прошивки монитора.">Try crosshairs and response settings in demo mode. USB controls depend on your MSI display and firmware.</p>
+<img loading="lazy" data-shot="gaming" src="gaming-en.png" alt="Crosshair and game mode previews" data-alt="Прицел и игровые режимы" width="640" height="660"></article>
+</div>
+</section>
+<section id="support">
+<h2 data-ru="Что поддерживается?">Will it work?</h2>
+<div class="pair">
+<div><h3>DDC/CI</h3><p data-ru="На Mac нужен m1ddc, на Linux — ddcutil и доступ к шине I²C. Яркость, контрастность, громкость и выбор входа зависят от монитора, кабеля и адаптера. Аппаратная проверка ещё не завершена.">Install m1ddc on Mac or ddcutil with I²C access on Linux. Brightness, contrast, volume and input switching depend on the display, cable and adapter. Hardware verification is pending.</p></div>
+<div><h3>MSI MAG401QR</h3><p data-ru="По USB-C прочитаны 26 из 30 параметров. Запись на монитор пока не проверена. Сначала попробуйте деморежим.">USB-C testing confirmed 26 of 30 reads. Writes to a physical monitor remain unverified. Start with the demo.</p></div>
+</div>
+</section>
+<section id="download">
+<h2 data-ru="Установка.">Get started.</h2>
+<div id="assets"></div>
+<a class="primary" href="https://github.com/VitalyArt/Display-Studio#build" data-ru="Собрать из исходников">Build from source</a>
+<a class="next" href="https://github.com/VitalyArt/Display-Studio/releases" data-ru="Все версии ↗">All releases ↗</a>
+<details><summary data-ru="Как установить на Mac?">How do I install on Mac?</summary><p data-ru="Нужен Mac с Apple Silicon и macOS 14 или новее. Перенесите приложение из DMG в «Программы». Подпись локальная, без нотарификации Apple. Если macOS блокирует запуск, проверьте источник и SHA-256. Для доверенной копии откройте «Конфиденциальность и безопасность» и разрешите запуск этого приложения.">Requires Apple silicon and macOS 14 or later. Drag the app from the DMG into Applications. Builds are ad hoc signed without Apple notarization. If macOS blocks launch, verify the source and SHA-256 first. For a trusted copy, use Open Anyway in Privacy &amp; Security.</p></details>
+<details><summary data-ru="Как запустить демо на Linux?">How do I try the Linux demo?</summary><p data-ru="Распакуйте архив для своей архитектуры. В каталоге с программой выполните">Extract the archive for your CPU. In the extracted folder, run</p><code>./display-studio --demo status</code></details>
+<details><summary data-ru="Почему монитор не найден?">Why is my screen missing?</summary><p data-ru="Включите DDC/CI в меню экрана и проверьте подключение без док-станции. Для MSI HID требуется USB-кабель с передачей данных.">Enable DDC/CI in the monitor menu and try connecting without a dock. MSI HID requires a data-capable USB connection.</p></details>
+</section>
+</main>
+<footer><span data-ru="Независимый проект VitalyArt. Не связан с MSI.">Independent software by VitalyArt. Not affiliated with MSI.</span><a href="https://github.com/VitalyArt/Display-Studio/issues" data-ru="Сообщить об ошибке">Report an issue</a></footer>
+</body></html>

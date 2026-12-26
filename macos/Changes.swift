@@ -9,7 +9,9 @@ struct ApplyPreferences: View {
         .disabled(!m.pendingValues.isEmpty || m.busy)
       Text(
         m.pendingValues.isEmpty
-          ? L("Manual edits update the preview first. Menu bar commands, profiles and rules apply immediately.")
+          ? L(
+            "Manual edits update the preview first. Menu bar commands, profiles and rules apply immediately."
+          )
           : L("Apply or discard changes in the main window before switching modes.")
       )
       .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)

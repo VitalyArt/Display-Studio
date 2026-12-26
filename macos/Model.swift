@@ -7,15 +7,19 @@ struct Feature: Codable, Identifiable {
   var labels: [String]
   var title: String {
     [
-      "brightness": L("Brightness"), "volume": L("Volume"), "contrast": L("Contrast"), "input": L("Input"),
-      "kvm": "KVM", "game": L("Game mode"), "temperature": L("Color temperature"), "sharpness": L("Sharpness"),
+      "brightness": L("Brightness"), "volume": L("Volume"), "contrast": L("Contrast"),
+      "input": L("Input"),
+      "kvm": "KVM", "game": L("Game mode"), "temperature": L("Color temperature"),
+      "sharpness": L("Sharpness"),
       "response": L("Response time"), "night": L("Night vision"), "eye": L("Eye care"),
       "pip": "PIP / PBP", "pip-size": L("PIP size"), "pip-position": L("PIP position"),
-      "pip-source": L("PIP source"), "pbp-source": L("PBP source"), "adaptive-sync": "Adaptive Sync",
+      "pip-source": L("PIP source"), "pbp-source": L("PBP source"),
+      "adaptive-sync": "Adaptive Sync",
       "motion": L("Motion blur reduction"), "fps": L("Refresh rate overlay"), "hdcr": "HDCR",
       "crosshair": L("Crosshair"), "crosshair-color": L("Crosshair color"), "timer": L("Timer"),
       "scope": "Optix Scope", "ai-vision": "AI Vision",
-      "osd-opacity": L("OSD opacity"), "info": L("Information"), "red": L("Red"), "green": L("Green"),
+      "osd-opacity": L("OSD opacity"), "info": L("Information"), "red": L("Red"),
+      "green": L("Green"),
       "blue": L("Blue"),
     ][id] ?? id
   }
@@ -146,7 +150,8 @@ final class Monitor: ObservableObject {
   }
   var unassigned: [Profile] { saved.filter { $0.owner == nil } }
   func assign(_ profile: Profile) {
-    guard allowsRules, let i = saved.firstIndex(where: { $0.id == profile.id && $0.owner == nil }) else { return }
+    guard allowsRules, let i = saved.firstIndex(where: { $0.id == profile.id && $0.owner == nil })
+    else { return }
     saved[i].owner = owner
     updateKeys()
   }
@@ -154,12 +159,16 @@ final class Monitor: ObservableObject {
     get { saved.filter { $0.owner == owner } }
     set {
       let others = saved.filter { $0.owner != owner }
-      saved = others + newValue.map { item in
-        var p = item
-        p.owner = owner
-        return p
+      saved =
+        others
+        + newValue.map { item in
+          var p = item
+          p.owner = owner
+          return p
+        }
+      lastProfiles = lastProfiles.filter { entry in
+        saved.contains { $0.id.uuidString == entry.value }
       }
-      lastProfiles = lastProfiles.filter { entry in saved.contains { $0.id.uuidString == entry.value } }
     }
   }
   @Published private var lastProfiles: [String: String] = [:] {
@@ -356,6 +365,10 @@ final class Monitor: ObservableObject {
   }
   func apply(_ profile: Profile, automatic: Bool? = nil) {
     guard profile.owner == owner || (previewOnly && profile.owner == nil) else { return }
+    if current.hasPrefix("ddc:") && !profile.values.keys.allSatisfy({ values[$0] != nil }) {
+      status = L("Unavailable")
+      return
+    }
     send(profile.values, route: automatic ?? true, manual: automatic == nil, profileID: profile.id)
   }
   func send(

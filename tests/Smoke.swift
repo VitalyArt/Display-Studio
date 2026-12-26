@@ -115,6 +115,24 @@ import SwiftUI
     precondition(monitor.profileState == .active)
     monitor.profiles.removeAll()
     precondition(monitor.profileState == .none)
+    let screens = Monitor(previewOnly: true)
+    screens.devices = [
+      Device(id: "ddc:1:a", label: "Panel", identity: "a"),
+      Device(id: "ddc:2:b", label: "Panel", identity: "b"),
+    ]
+    screens.current = "ddc:1:a"
+    screens.profiles = [work]
+    let bound = screens.profiles[0]
+    screens.current = "ddc:2:b"
+    precondition(screens.profiles.isEmpty)
+    screens.apply(bound)
+    precondition(!screens.busy)
+    screens.devices[0].id = "ddc:3:a"
+    screens.current = "ddc:3:a"
+    precondition(screens.profiles.first?.id == work.id)
+    screens.devices = []
+    precondition(!screens.allowsRules && screens.profiles.isEmpty)
+    print("Per-display profile isolation OK")
     print("Profile state OK")
     print("Manual, immediate and partial apply OK")
   }

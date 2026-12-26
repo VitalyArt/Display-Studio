@@ -4,7 +4,8 @@ import UniformTypeIdentifiers
 #if !PREVIEW_TEST
   import Sparkle
   @main struct DisplayApp: App {
-    private let updater = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
+    private let updater = SPUStandardUpdaterController(
+      startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
     @NSApplicationDelegateAdaptor(ExitGuard.self) private var exitGuard
     @AppStorage("showMenuBar") private var showMenuBar = true
     @StateObject private var model = Monitor()
@@ -69,7 +70,7 @@ struct Control: View {
       }
     } else {
       Picker(f.title, selection: Binding(get: { value }, set: change)) {
-        ForEach(f.labels.indices, id: \.self) { i in Text(f.labels[i]).tag(i) }
+        ForEach(f.labels.indices, id: \.self) { i in Text(f.choices[i]).tag(i) }
       }
     }
   }
@@ -94,7 +95,8 @@ struct Quick: View {
   @Environment(\.openWindow) var open
   var body: some View {
     VStack(alignment: .leading, spacing: 14) {
-      Label(m.current == "demo" ? L("MAG401QR · Demo") : m.deviceName, systemImage: "display").bold()
+      Label(m.current == "demo" ? L("MAG401QR · Demo") : m.deviceName, systemImage: "display")
+        .bold()
       Controls(keys: ["brightness", "volume", "input"])
       Menu {
         ForEach(m.profiles) { p in
@@ -139,17 +141,19 @@ struct Dashboard: View {
   @State var rule: Rule?
   var body: some View {
     NavigationSplitView {
-      List(Tab.allCases.filter { !m.current.hasPrefix("ddc:") || $0 != .gaming }, selection: $tab) { t in Label(L(t.rawValue), systemImage: t.icon).tag(t) }
-        .navigationSplitViewColumnWidth(min: 175, ideal: 195)
-        .safeAreaInset(edge: .bottom) {
-          VStack(alignment: .leading, spacing: 6) {
-            Text(m.deviceName).font(.headline)
-            Text(
-              m.current.isEmpty
-                ? L("Disconnected") : m.current == "demo" ? L("Demo · no writes") : L("Experimental")
-            ).foregroundStyle(.secondary)
-          }.padding()
-        }
+      List(Tab.allCases.filter { !m.current.hasPrefix("ddc:") || $0 != .gaming }, selection: $tab) {
+        t in Label(L(t.rawValue), systemImage: t.icon).tag(t)
+      }
+      .navigationSplitViewColumnWidth(min: 175, ideal: 195)
+      .safeAreaInset(edge: .bottom) {
+        VStack(alignment: .leading, spacing: 6) {
+          Text(m.deviceName).font(.headline)
+          Text(
+            m.current.isEmpty
+              ? L("Disconnected") : m.current == "demo" ? L("Demo · no writes") : L("Experimental")
+          ).foregroundStyle(.secondary)
+        }.padding()
+      }
     } detail: {
       VStack(alignment: .leading, spacing: 0) {
         HStack {
@@ -214,6 +218,7 @@ struct Dashboard: View {
         }.font(.callout).padding(12)
       }.navigationTitle(L(tab?.rawValue ?? "Display Studio"))
     }.frame(minWidth: 780, minHeight: 560)
+      .onChange(of: m.current) { _, id in if id.hasPrefix("ddc:"), tab == .gaming { tab = .home } }
       .background(WindowGuard(monitor: m))
       .alert(
         L("Verify display"),
@@ -224,7 +229,9 @@ struct Dashboard: View {
         Button(L("Cancel"), role: .cancel) {}
       } message: { d in
         Text(
-          L("%@\nVerify the selected display. Commands are experimental. Enabled rules can change its settings.", "\(d.label)")
+          L(
+            "%@\nVerify the selected display. Commands are experimental. Enabled rules can change its settings.",
+            "\(d.label)")
         )
       }
       .sheet(item: $editor) { p in EditProfile(p: p).environmentObject(m) }
@@ -267,20 +274,22 @@ struct Dashboard: View {
       }
       ForEach($m.rules) { $r in
         if m.profiles.contains(where: { $0.id == r.profile }) {
-        HStack {
-          Toggle(isOn: $r.enabled) {
-            Text(m.profiles.first(where: { $0.id == r.profile })?.name ?? "—")
-          }
-          Text(r.byTime ? r.time.formatted(date: .omitted, time: .shortened) : r.app)
-            .foregroundStyle(.secondary)
-          if r.route { Image(systemName: "cable.connector").help(L("Input and KVM switching enabled")) }
-          Button(L("Edit")) { rule = r }
-          Button(role: .destructive) {
-            m.rules.removeAll { $0.id == r.id }
-          } label: {
-            Image(systemName: "trash")
-          }
-        }.surface()
+          HStack {
+            Toggle(isOn: $r.enabled) {
+              Text(m.profiles.first(where: { $0.id == r.profile })?.name ?? "—")
+            }
+            Text(r.byTime ? r.time.formatted(date: .omitted, time: .shortened) : r.app)
+              .foregroundStyle(.secondary)
+            if r.route {
+              Image(systemName: "cable.connector").help(L("Input and KVM switching enabled"))
+            }
+            Button(L("Edit")) { rule = r }
+            Button(role: .destructive) {
+              m.rules.removeAll { $0.id == r.id }
+            } label: {
+              Image(systemName: "trash")
+            }
+          }.surface()
         }
       }
       Text(L("The first matching rule runs. Keep the app open.")).foregroundStyle(
@@ -362,7 +371,8 @@ struct EditProfile: View {
           m.updateKeys()
           dismiss()
         }.keyboardShortcut(.defaultAction).disabled(
-          m.current.isEmpty || p.values.isEmpty || p.name.trimmingCharacters(in: .whitespaces).isEmpty)
+          m.current.isEmpty || p.values.isEmpty
+            || p.name.trimmingCharacters(in: .whitespaces).isEmpty)
       }.padding()
     }.frame(width: 540, height: 620)
   }

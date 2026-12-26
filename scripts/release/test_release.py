@@ -19,3 +19,16 @@ class Versions(unittest.TestCase):
         self.assertEqual(snapshot([{"draft": True}]), {})
         with self.assertRaises(KeyError):
             snapshot([dict(draft=False, prerelease=True, tag_name="v0.1.0-beta.1", assets=[])])
+
+    def test_both_channels(self):
+        def release(tag, channel):
+            prefix = "Display-Studio-" + tag
+            names = [prefix + ending for ending in
+                     ("-arm64.dmg", "-linux-x86_64.tar.gz", "-linux-arm64.tar.gz")]
+            names.extend(["SHA256SUMS", channel + ".xml"])
+            url = "https://github.com/VitalyArt/Display-Studio/releases/download/" + tag + "/"
+            return dict(tag_name=tag, draft=False, prerelease=channel == "beta",
+                        assets=[dict(name=n, browser_download_url=url + n) for n in names])
+        data = snapshot([release("v0.1.1-beta.1", "beta"), release("v0.1.0", "stable")])
+        self.assertIn("v0.1.0/", data["stable"]["mac"])
+        self.assertIn("v0.1.1-beta.1/", data["beta"]["mac"])

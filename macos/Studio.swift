@@ -10,7 +10,8 @@ extension Feature {
       "night": [L("Off"), L("Weak"), L("Medium"), L("Strong"), "AI"],
       "game": [L("Custom"), "FPS", L("Racing"), "RTS", "RPG"],
     ]
-    return labelsRU[id] ?? labels.map { ["Off": L("Off"), "On": L("On"), "Auto": L("Auto")][$0] ?? L($0) }
+    return labelsRU[id]
+      ?? labels.map { ["Off": L("Off"), "On": L("On"), "Auto": L("Auto")][$0] ?? L($0) }
   }
   var hint: String? {
     [
@@ -149,11 +150,15 @@ struct Studio: View {
       VStack(spacing: 0) {
         VStack(spacing: 9) {
           HStack {
-            Text(tab == .image ? L("Comparison") : tab == .gaming ? L("Game preview") : L("Display layout"))
-              .font(.headline)
+            Text(
+              tab == .image
+                ? L("Comparison") : tab == .gaming ? L("Game preview") : L("Display layout")
+            )
+            .font(.headline)
             Spacer()
             if tab == .image && m.autoApply {
-              Button(L("Refresh Before")) { original = m.values }.buttonStyle(.link).disabled(m.busy)
+              Button(L("Refresh Before")) { original = m.values }.buttonStyle(.link).disabled(
+                m.busy)
             }
             if tab == .sources && live["pip"] == 1 && live["pip-position"] != nil {
               Text(L("Drag the window to a corner")).font(.caption)

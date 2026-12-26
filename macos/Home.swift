@@ -67,8 +67,10 @@ struct Home: View {
             .background(.regularMaterial, in: Capsule()).padding(.horizontal)
           HStack(spacing: 15) {
             Label(m.display("input"), systemImage: "cable.connector")
-            Text("KVM · " + m.display("kvm"))
-            Text("Adaptive Sync · " + m.display("adaptive-sync"))
+            if !m.current.hasPrefix("ddc:") {
+              Text("KVM · " + m.display("kvm"))
+              Text("Adaptive Sync · " + m.display("adaptive-sync"))
+            }
           }.font(.callout)
         }
       }.padding(.vertical, 17).frame(maxWidth: .infinity)
@@ -103,7 +105,8 @@ struct ProfileShelf: View {
   @State private var removal: Profile?
   let samples = [
     Profile(name: L("Work"), values: ["brightness": 65, "contrast": 52, "temperature": 1]),
-    Profile(name: L("Gaming"), values: ["brightness": 85, "contrast": 70, "temperature": 0, "game": 1]),
+    Profile(
+      name: L("Gaming"), values: ["brightness": 85, "contrast": 70, "temperature": 0, "game": 1]),
     Profile(name: L("Evening"), values: ["brightness": 27, "eye": 1, "temperature": 2]),
   ]
   var body: some View {
@@ -120,7 +123,9 @@ struct ProfileShelf: View {
         ForEach(Array(items.enumerated()), id: \.offset) { i, p in
           VStack(alignment: .leading, spacing: 10) {
             Button {
-              editor = examples ? Profile(name: p.name, values: p.values.filter { m.values[$0.key] != nil }) : p
+              editor =
+                examples
+                ? Profile(name: p.name, values: p.values.filter { m.values[$0.key] != nil }) : p
             } label: {
               Picture(v: m.values.merging(p.values) { _, n in n }).frame(height: 85)
                 .overlay {
@@ -138,8 +143,9 @@ struct ProfileShelf: View {
               Text(p.name).font(.headline).lineLimit(1)
               Spacer()
               if !examples && i < 9 {
-                Text(m.keySlots.contains(i) ? "⌥⌘\(i+1)" : L("Busy")).font(.caption).foregroundStyle(
-                  .secondary)
+                Text(m.keySlots.contains(i) ? "⌥⌘\(i+1)" : L("Busy")).font(.caption)
+                  .foregroundStyle(
+                    .secondary)
               }
             }
             Text(
@@ -147,7 +153,9 @@ struct ProfileShelf: View {
             ).lineLimit(2, reservesSpace: true).font(.caption).foregroundStyle(.secondary)
             if examples {
               Button(L("Customize")) {
-                editor = examples ? Profile(name: p.name, values: p.values.filter { m.values[$0.key] != nil }) : p
+                editor =
+                  examples
+                  ? Profile(name: p.name, values: p.values.filter { m.values[$0.key] != nil }) : p
               }
             } else {
               HStack {
@@ -155,7 +163,10 @@ struct ProfileShelf: View {
                 Spacer()
                 Menu {
                   Button(L("Edit")) {
-                    editor = examples ? Profile(name: p.name, values: p.values.filter { m.values[$0.key] != nil }) : p
+                    editor =
+                      examples
+                      ? Profile(name: p.name, values: p.values.filter { m.values[$0.key] != nil })
+                      : p
                   }
                   Button(L("Delete"), role: .destructive) { removal = p }
                 } label: {

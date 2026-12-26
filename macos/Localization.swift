@@ -5,7 +5,9 @@ private let translations: [String: String] = {
     let language = ProcessInfo.processInfo.environment["DISPLAY_LANGUAGE"] ?? "en"
     let url = URL(fileURLWithPath: "macos/\(language).lproj/Strings.json")
   #else
-    guard let url = Bundle.main.url(forResource: "Strings", withExtension: "json") else { return [:] }
+    guard let url = Bundle.main.url(forResource: "Strings", withExtension: "json") else {
+      return [:]
+    }
   #endif
   guard let data = try? Data(contentsOf: url) else { return [:] }
   return (try? JSONDecoder().decode([String: String].self, from: data)) ?? [:]

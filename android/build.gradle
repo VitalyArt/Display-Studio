@@ -1,11 +1,11 @@
-plugins { id 'com.android.application' version '8.6.1' }
+plugins { id 'com.android.application' version '9.5.3' }
 android {
-    namespace 'art.vitaly.displaystudio'
-    compileSdk 35
+    namespace = 'art.vitaly.displaystudio'
+    compileSdk = 35
     defaultConfig {
-        applicationId 'art.vitaly.displaystudio'
-        minSdk 26
-        targetSdk 34
+        applicationId = 'art.vitaly.displaystudio'
+        minSdk = 26
+        targetSdk = 34
         versionCode = (findProperty('displayBuild') ?: '1').toInteger()
         versionName = (findProperty('displayVersion') ?: '0.1')
     }

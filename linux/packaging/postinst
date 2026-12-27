@@ -1,0 +1,7 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ] && [ -d /run/udev ]; then
+    udevadm control --reload-rules || true
+    modprobe i2c-dev || true
+    udevadm trigger --subsystem-match=i2c-dev --action=change || true
+fi

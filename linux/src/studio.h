@@ -72,8 +72,8 @@ class Studio : public QObject {
             devices = result.toList();
             note(QString::number(devices.size()) + (ru ? " устройств" : " devices"));
             if (devices.isEmpty())
-                note(ru ? "Проверьте ddcutil, I²C и права на hidraw"
-                        : "Check ddcutil, I²C and hidraw permissions");
+                note(ru ? "Проверьте I²C и права на hidraw"
+                        : "Check I²C and hidraw permissions");
         } else {
             auto m = result.toMap();
             bool writing = m.contains("after");

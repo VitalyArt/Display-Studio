@@ -843,7 +843,7 @@ ApplicationWindow {
                             text: root.t("Activity", "Журнал")
                         }
                         Note {
-                            text: root.t("For DDC/CI check ddcutil and I²C permissions. MSI USB requires a data cable and access to hidraw.", "Для DDC/CI проверьте ddcutil и доступ к I²C. Для MSI USB нужен кабель передачи данных и доступ к hidraw.")
+                            text: root.t("For DDC/CI check I²C permissions. MSI USB requires a data cable and access to hidraw.", "Для DDC/CI проверьте доступ к I²C. Для MSI USB нужен кабель передачи данных и доступ к hidraw.")
                         }
                         TextArea {
                             text: studio.log

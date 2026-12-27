@@ -1,0 +1,15 @@
+#!/bin/sh
+# Only tag i2c-dev nodes that DRM explicitly associates with an external port.
+case "$1" in i2c-[0-9]*) ;; *) exit 1 ;; esac
+for port in /sys/class/drm/card*-*; do
+    case "${port##*/}" in
+        card*-HDMI-*|card*-DP-*|card*-DVI-*|card*-VGA-*|card*-USB-*) ;;
+        *) continue ;;
+    esac
+    [ -L "$port/ddc" ] || continue
+    if [ "$port/ddc" -ef "/sys/bus/i2c/devices/$1" ]; then
+        echo external
+        exit 0
+    fi
+done
+exit 1

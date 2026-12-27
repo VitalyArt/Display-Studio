@@ -39,7 +39,7 @@ jobs:
           set -eu
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            qt6-base-dev qt6-declarative-dev libudev-dev qt6-wayland ddcutil dbus-daemon python3-gi python3-dbus \
+            qt6-base-dev qt6-declarative-dev libudev-dev qt6-wayland dbus-daemon python3-gi python3-dbus \
             qml6-module-qtquick{,-controls,-layouts,-templates,-window} qml6-module-qtqml-workerscript
           cmake -S linux -B build/linux -DCORE_DIR="$PWD/target" -DCMAKE_BUILD_TYPE=Release
           cmake --build build/linux --parallel 2
@@ -94,6 +94,10 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: platforms;android-35 build-tools;35.0.0 build-tools;34.0.0
+      - name: Test Android DDC protocol
+        run: |
+          javac -d build/ddc-test android/tests/DdcTest.java android/src/main/java/art/vitaly/displaystudio/Ddc.java
+          java -ea -cp build/ddc-test art.vitaly.displaystudio.DdcTest
       - name: Build Android
         run: |
           set -eu

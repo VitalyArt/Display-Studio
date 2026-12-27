@@ -16,6 +16,8 @@ public final class Studio extends Activity {
     private WebView web;
     private JSONArray schema;
     private UsbDevice pending, selected;
+    // Accessed only by the serial USB worker. Never bind a profile to an adapter serial.
+    private byte[] panelEdid;
 
     private String asset(String name) throws IOException {
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(getAssets().open(name)))) {
@@ -62,6 +64,12 @@ public final class Studio extends Activity {
 
     private void connect(UsbDevice device) {
         selected = device;
+        if (TinyUsb.matches(device)) {
+            worker.execute(() -> panelEdid = null);
+            event("connected", new JSONArray().put(device.getDeviceName()).put("")
+                .put("DDC/CI").put("").put(true));
+            return;
+        }
         String serial = null;
         try { serial = device.getSerialNumber(); } catch (SecurityException ignored) {}
         JSONArray info = new JSONArray();
@@ -87,14 +95,15 @@ public final class Studio extends Activity {
     }
 
     private static boolean compatible(UsbDevice d) {
-        return d != null && d.getVendorId() == 0x1462 && d.getProductId() == 0x3fa4;
+        return d != null && (TinyUsb.matches(d) || (d.getVendorId() == 0x1462 && d.getProductId() == 0x3fa4));
     }
 
     public final class Bridge {
         @JavascriptInterface public String scan() {
             JSONArray devices = new JSONArray();
             if (manager != null) for (UsbDevice d : manager.getDeviceList().values()) {
-                if (compatible(d)) devices.put(d.getDeviceName());
+                if (compatible(d)) devices.put(new JSONArray().put(d.getDeviceName())
+                    .put(TinyUsb.matches(d) ? "DDC/CI · I²C-Tiny-USB" : "MSI · USB HID"));
             }
             return devices.toString();
         }
@@ -129,10 +138,34 @@ public final class Studio extends Activity {
     private void execute(UsbDevice device, int ticket, String changes) {
         JSONObject values = new JSONObject();
         JSONObject errors = new JSONObject();
+        JSONArray panel = new JSONArray();
         try {
             JSONObject request = new JSONObject(changes);
             if (device == null || !manager.hasPermission(device)) throw new IOException("USB disconnected");
-            try (Monitor monitor = Monitor.open(manager, device)) {
+            if (TinyUsb.matches(device)) {
+                try (TinyUsb usb = new TinyUsb(manager, device)) {
+                    Ddc ddc = new Ddc(usb);
+                    if (panelEdid == null && request.length() == 0) panelEdid = ddc.edid;
+                    if (!java.util.Arrays.equals(panelEdid, ddc.edid))
+                        throw new IOException("Display changed. Select the adapter again.");
+                    panel.put(ddc.name()).put(String.valueOf(ddc.ratio()));
+                    for (java.util.Iterator<String> keys = request.keys(); keys.hasNext();) {
+                        String id = keys.next();
+                        if (Ddc.code(id) < 0 || request.getInt(id) < 0 || request.getInt(id) > 100)
+                            throw new IOException("Invalid DDC setting");
+                    }
+                    for (int i = 0; i < schema.length(); i++) {
+                        String id = schema.getJSONObject(i).getString("id");
+                        if (Ddc.code(id) < 0 || (request.length() > 0 && !request.has(id))) continue;
+                        try {
+                            values.put(id, ddc.access(id, request.has(id) ? request.getInt(id) : null));
+                        } catch (IOException e) {
+                            errors.put(id, e.getMessage());
+                            if (request.length() > 0) break;
+                        }
+                    }
+                }
+            } else try (Monitor monitor = Monitor.open(manager, device)) {
                 for (int i = 0; i < schema.length(); i++) {
                     JSONObject feature = schema.getJSONObject(i);
                     String id = feature.getString("id");
@@ -156,7 +189,7 @@ public final class Studio extends Activity {
         } catch (Exception e) {
             errors = new JSONObject(java.util.Collections.singletonMap("USB", e.toString()));
         }
-        event("result", new JSONArray().put(ticket).put(values).put(errors));
+        event("result", new JSONArray().put(ticket).put(values).put(errors).put(panel));
     }
 
     @Override public void onCreate(Bundle state) {

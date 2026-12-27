@@ -1,3 +1,6 @@
+#[cfg(any(target_os = "linux", test))]
+#[path = "linux_ddc.rs"]
+mod linux_ddc;
 use super::*;
 use hidapi::{HidApi, HidDevice};
 use std::process::Command;
@@ -126,6 +129,14 @@ pub fn list() -> Result<Value, String> {
             cfg!(target_os = "macos"),
         ));
     }
+    #[cfg(any(target_os = "linux", test))]
+    if cfg!(target_os = "linux")
+        && !devices
+            .iter()
+            .any(|d| d["id"].as_str().is_some_and(|id| id.starts_with("ddc:")))
+    {
+        devices.extend(linux_ddc::scan(std::path::Path::new("/sys/class/drm")));
+    }
     unique(&mut devices);
     Ok(json!(devices))
 }
@@ -190,6 +201,8 @@ fn mac_tool() -> std::path::PathBuf {
 pub struct Ddc {
     id: String,
     selector: String,
+    #[cfg(any(target_os = "linux", test))]
+    bus: Option<linux_ddc::Bus>,
     inputs: Vec<u16>,
     maxima: BTreeMap<String, u16>,
 }
@@ -222,6 +235,19 @@ fn capabilities(raw: &str) -> Vec<u16> {
 }
 const INPUTS: [u16; 4] = [17, 18, 15, 27];
 impl Ddc {
+    fn normalize(&mut self, s: &Setting, n: u16, max: u16) -> Result<u8, String> {
+        if s.name == "input" {
+            return INPUTS
+                .iter()
+                .position(|&code| code == n && self.inputs.contains(&code))
+                .map(|v| v as u8)
+                .ok_or("unknown input".into());
+        }
+        let pct = percentage(n, max)?;
+        self.maxima.insert(s.name.into(), max);
+        Ok(pct)
+    }
+
     fn lookup(id: &str) -> Result<Value, String> {
         list()?
             .as_array()
@@ -241,9 +267,15 @@ impl Ddc {
             .unwrap_or_default()
             .replace(' ', "")
             .to_uppercase();
+        #[cfg(any(target_os = "linux", test))]
+        let bus = if d["native"] == true {
+            Some(linux_ddc::Bus::open(&selector)?)
+        } else {
+            None
+        };
         let inputs = if model.contains("MAG401QR") {
             INPUTS.to_vec()
-        } else if cfg!(target_os = "linux") {
+        } else if cfg!(target_os = "linux") && d["native"] != true {
             Command::new("ddcutil")
                 .args(["--bus", &selector, "capabilities", "--terse"])
                 .output()
@@ -257,12 +289,14 @@ impl Ddc {
         Ok(Self {
             id: id.to_owned(),
             selector,
+            #[cfg(any(target_os = "linux", test))]
+            bus,
             inputs,
             maxima: BTreeMap::new(),
         })
     }
-    fn command(&self, key: &str, action: &str, value: Option<u16>) -> Result<String, String> {
-        let (name, code) = match key {
+    fn control(key: &str) -> Result<(&'static str, &'static str), String> {
+        Ok(match key {
             "brightness" => ("luminance", "10"),
             "contrast" => ("contrast", "12"),
             "red" => ("red", "16"),
@@ -271,7 +305,10 @@ impl Ddc {
             "volume" => ("volume", "62"),
             "input" => ("input", "60"),
             _ => return Err("HID only".into()),
-        };
+        })
+    }
+    fn command(&self, key: &str, action: &str, value: Option<u16>) -> Result<String, String> {
+        let (name, code) = Self::control(key)?;
         let mut cmd = if cfg!(target_os = "macos") {
             let mut c = Command::new(mac_tool());
             c.args(["display", &self.selector, action, name]);
@@ -308,6 +345,17 @@ impl Ddc {
 impl Transport for Ddc {
     fn read(&mut self, s: &Setting) -> Result<u8, String> {
         let input = s.name == "input";
+        #[cfg(any(target_os = "linux", test))]
+        if let Some(bus) = &self.bus {
+            if input && self.inputs.is_empty() {
+                self.inputs = bus.inputs()?;
+            }
+            if !input || !self.inputs.is_empty() {
+                let code = u8::from_str_radix(Self::control(s.name)?.1, 16).map_err(err)?;
+                let (n, max) = bus.read(code)?;
+                return self.normalize(s, n, max);
+            }
+        }
         if input && self.inputs.is_empty() {
             return Err("Input list unavailable".into());
         }
@@ -324,16 +372,7 @@ impl Transport for Ddc {
         } else {
             parse_linux(&raw)?
         };
-        if input {
-            return INPUTS
-                .iter()
-                .position(|&code| code == n && self.inputs.contains(&code))
-                .map(|v| v as u8)
-                .ok_or("unknown input".into());
-        }
-        let pct = percentage(n, max)?;
-        self.maxima.insert(s.name.into(), max);
-        Ok(pct)
+        self.normalize(s, n, max)
     }
     fn write(&mut self, s: &Setting, v: u8) -> Result<(), String> {
         let raw = if s.name == "input" {
@@ -346,6 +385,11 @@ impl Transport for Ddc {
             ((u32::from(v) * u32::from(*max) + 50) / 100) as u16
         };
         Self::lookup(&self.id)?;
+        #[cfg(any(target_os = "linux", test))]
+        if let Some(bus) = &self.bus {
+            let code = u8::from_str_radix(Self::control(s.name)?.1, 16).map_err(err)?;
+            return bus.write(code, raw);
+        }
         self.command(s.name, "set", Some(raw)).map(|_| ())
     }
 }

@@ -134,15 +134,18 @@ struct Studio: View {
   @State private var draft: Settings = [:]
   @State private var original: Settings = [:]
   var live: Settings { m.preview.merging(draft) { _, b in b } }
-  func rows(_ keys: [String]) -> some View {
-    VStack(spacing: 14) {
-      ForEach(keys, id: \.self) { key in
-        if let f = m.features.first(where: { $0.id == key }) {
-          if key != keys.first { Divider() }
-          StudioRow(draft: $draft, f: f)
+  @ViewBuilder func rows(_ candidates: [String]) -> some View {
+    let keys = candidates.filter { m.values[$0] != nil }
+    if !keys.isEmpty {
+      VStack(spacing: 14) {
+        ForEach(keys, id: \.self) { key in
+          if let f = m.features.first(where: { $0.id == key }) {
+            if key != keys.first { Divider() }
+            StudioRow(draft: $draft, f: f)
+          }
         }
-      }
-    }.surface()
+      }.surface()
+    }
   }
   var body: some View {
     GeometryReader { g in
@@ -167,7 +170,8 @@ struct Studio: View {
           }
           Group {
             if tab == .image {
-              CompareScene(v: live, original: m.autoApply ? original : m.values)
+              CompareScene(
+                v: live, original: m.autoApply ? original : m.values, modelName: m.deviceName)
             } else if tab == .gaming {
               MotionDemo(v: live)
             } else {
@@ -177,7 +181,7 @@ struct Studio: View {
                   ? { n in m.edit("pip-position", n) } : nil)
             }
           }.frame(height: h).clipShape(RoundedRectangle(cornerRadius: 15))
-          if tab == .sources && !m.current.hasPrefix("ddc:") {
+          if tab == .sources && live["kvm"] != nil {
             HStack {
               Label(L("Keyboard"), systemImage: "keyboard")
               Image(systemName: "plus")
@@ -198,21 +202,23 @@ struct Studio: View {
               rows(["sharpness", "red", "green", "blue"])
               rows(["info", "osd-opacity"])
             } else if tab == .gaming {
-              VStack(spacing: 12) {
-                HStack {
-                  Text(L("On-screen crosshair")).font(.headline)
-                  EditMark(key: "crosshair")
-                  Spacer()
-                  Button(L("Off")) { m.edit("crosshair", 0) }.disabled(
-                    m.busy || (m.preview["crosshair"] ?? 0) == 0)
-                }
-                CrosshairGallery(
-                  selected: m.preview["crosshair"], color: m.preview["crosshair-color"]
-                ) { m.edit("crosshair", $0) }.disabled(m.busy || m.preview["crosshair"] == nil)
-                if let f = m.features.first(where: { $0.id == "crosshair-color" }) {
-                  StudioRow(draft: $draft, f: f)
-                }
-              }.surface()
+              if live["crosshair"] != nil {
+                VStack(spacing: 12) {
+                  HStack {
+                    Text(L("On-screen crosshair")).font(.headline)
+                    EditMark(key: "crosshair")
+                    Spacer()
+                    Button(L("Off")) { m.edit("crosshair", 0) }.disabled(
+                      m.busy || (m.preview["crosshair"] ?? 0) == 0)
+                  }
+                  CrosshairGallery(
+                    selected: m.preview["crosshair"], color: m.preview["crosshair-color"]
+                  ) { m.edit("crosshair", $0) }.disabled(m.busy || m.preview["crosshair"] == nil)
+                  if let f = m.features.first(where: { $0.id == "crosshair-color" }) {
+                    StudioRow(draft: $draft, f: f)
+                  }
+                }.surface()
+              }
               rows(["game", "response", "motion", "adaptive-sync"])
               rows(["night", "hdcr", "ai-vision"])
               rows(["scope", "fps", "timer"])

@@ -177,7 +177,7 @@
   "Check for Updates…": "Проверить обновления…",
   "Assign saved profile": "Привязать сохранённый профиль",
   "White": "Белый",
-  "No displays found. Check the cable and m1ddc installation.": "Мониторы не найдены. Проверьте кабель и установку m1ddc.",
+  "No compatible external display found. Check the connection and DDC/CI.": "Совместимый внешний монитор не найден. Проверьте подключение и DDC/CI.",
   "Crosshair 1": "Прицел 1",
   "Crosshair 2": "Прицел 2",
   "Crosshair 3": "Прицел 3",

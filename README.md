@@ -16,10 +16,12 @@ Control external monitors on **macOS, Linux and Android**. Preview picture setti
 
 | Connection | Controls | Requirements |
 | --- | --- | --- |
-| DDC/CI, multiple brands | Brightness, contrast, volume and supported inputs | Enable DDC/CI on the panel. Install [m1ddc](https://github.com/waydabber/m1ddc) on Apple silicon or [ddcutil](https://www.ddcutil.com/) with access to the relevant I²C bus on Linux. Docks and cables can limit support. |
+| DDC/CI, multiple brands | Brightness, contrast, RGB gain, volume and supported inputs | Enable DDC/CI on the panel. The Apple silicon app includes [m1ddc](https://github.com/waydabber/m1ddc). The standalone Mac CLI needs a separate copy. On Linux install [ddcutil](https://www.ddcutil.com/) with access to the relevant I²C bus on Linux. Docks and cables can limit support. |
 | MSI USB HID | [30 experimental settings](docs/commands.md) including gaming, PIP/PBP and KVM | Data-capable USB connection and controller 1462:3fa4. Other models share this ID. Verify the selected device before applying changes. On Linux check permissions on its hidraw node. |
 | Android 8.0+ | Experimental MSI USB HID and demo mode | USB host support and a data cable for hardware access. Android hardware testing is pending. |
 | Demo | In-memory display, no hardware writes | No monitor or DDC utility required |
+
+The desktop apps probe settings when you select a display. Controls appear after successful reads, so changing a preset may require a refresh. Overview matches the connection to a system screen and uses its current aspect ratio. Unmatched displays default to 16:9. Demo uses 3440 × 1440.
 
 Inputs depend on known codes. On Mac, input switching over DDC is limited to the experimental MAG401QR mapping. Linux also uses reported capabilities. Percentage controls use the display's reported range. Missing or unreadable features may be unavailable.
 

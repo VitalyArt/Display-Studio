@@ -87,7 +87,12 @@ fn detect(text: &str, mac: bool) -> Vec<Value> {
                 .is_some_and(|v| !v.trim().trim_matches('0').is_empty())
         };
         let identity = stable.then(|| format!("ddc:{signature}"));
-        entries.push(json!({"id":format!("ddc:{index}:{signature}"),"identity":identity,"label":format!("DDC · {label}"),"model":label}));
+        let title = if mac {
+            label.split(" (").next().unwrap_or(label).to_string()
+        } else {
+            label.split(':').take(2).collect::<Vec<_>>().join(" ")
+        };
+        entries.push(json!({"id":format!("ddc:{index}:{signature}"),"identity":identity,"label":format!("DDC · {title}"),"model":label}));
     }
     entries
 }
@@ -108,7 +113,7 @@ fn unique(entries: &mut [Value]) {
 pub fn list() -> Result<Value, String> {
     let mut devices = Vec::new();
     if let Ok(api) = HidApi::new() {
-        devices.extend(candidates(&api).map(|d|json!({"id":key(d),"identity":hid_identity(d),"label":format!("MSI · USB HID · {}", d.path().to_string_lossy())})));
+        devices.extend(candidates(&api).map(|d|json!({"id":key(d),"identity":hid_identity(d),"model":d.product_string(),"label":format!("MSI · USB HID · {}", d.product_string().unwrap_or("1462:3fa4"))})));
     }
     let output = if cfg!(target_os = "macos") {
         Command::new(mac_tool()).args(["display", "list"]).output()
@@ -161,11 +166,26 @@ impl Transport for Hid {
         }
     }
 }
-fn mac_tool() -> &'static str {
+fn bundled_tool(exe: &std::path::Path) -> Option<std::path::PathBuf> {
+    let contents = exe.parent()?.parent()?;
+    exe.ends_with("Contents/MacOS/DisplayStudio")
+        .then(|| contents.join("Helpers/m1ddc"))
+}
+
+fn mac_tool() -> std::path::PathBuf {
+    // The app always uses its signed helper, even if PATH contains another copy.
+    if let Some(path) = std::env::current_exe()
+        .ok()
+        .and_then(|exe| bundled_tool(&exe))
+    {
+        return path;
+    }
+    // Preserve standalone CLI support.
     ["/opt/homebrew/bin/m1ddc", "/usr/local/bin/m1ddc"]
         .into_iter()
         .find(|p| std::path::Path::new(p).exists())
         .unwrap_or("m1ddc")
+        .into()
 }
 pub struct Ddc {
     id: String,
@@ -245,6 +265,9 @@ impl Ddc {
         let (name, code) = match key {
             "brightness" => ("luminance", "10"),
             "contrast" => ("contrast", "12"),
+            "red" => ("red", "16"),
+            "green" => ("green", "18"),
+            "blue" => ("blue", "1A"),
             "volume" => ("volume", "62"),
             "input" => ("input", "60"),
             _ => return Err("HID only".into()),
@@ -269,10 +292,15 @@ impl Ddc {
         }
         let out = cmd.output().map_err(err)?;
         if !out.status.success() {
-            return Err(format!(
-                "DDC failed: {}",
-                String::from_utf8_lossy(&out.stderr).trim()
-            ));
+            // m1ddc reports some failures on stdout, ddcutil typically uses stderr.
+            let stderr = String::from_utf8_lossy(&out.stderr);
+            let stdout = String::from_utf8_lossy(&out.stdout);
+            let detail = [stderr.trim(), stdout.trim()]
+                .into_iter()
+                .find(|s| !s.is_empty())
+                .map(str::to_owned)
+                .unwrap_or_else(|| out.status.to_string());
+            return Err(format!("DDC failed: {detail}"));
         }
         Ok(String::from_utf8_lossy(&out.stdout).trim().into())
     }
@@ -324,6 +352,19 @@ impl Transport for Ddc {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn helper_location() {
+        use std::path::Path;
+        let app = Path::new("/Volumes/External Disk/Display Studio.app/Contents");
+        assert_eq!(
+            bundled_tool(&app.join("MacOS/DisplayStudio")),
+            Some(app.join("Helpers/m1ddc"))
+        );
+        assert_eq!(
+            bundled_tool(Path::new("/usr/local/bin/display-studio")),
+            None
+        );
+    }
     #[test]
     fn discovery() {
         let devices = detect(

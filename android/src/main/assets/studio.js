@@ -58,7 +58,10 @@ const live = () => Object.assign({},current,draft)
 const persist = () => {
     if (identity) localStorage.setItem(identity,JSON.stringify({profiles,rules}))
 }
-function selectDisplay(device,serial) {
+let panelName = '', panelRatio = 3440/1440
+function selectDisplay(device,serial,name,ratio) {
+    panelName = name || device
+    panelRatio = device ? Number(ratio) || 16/9 : 3440/1440
     path = device
     identity = path ? (serial ? 'usb:'+serial : '') : 'demo'
     const saved = JSON.parse(localStorage.getItem(identity) || '{}')
@@ -206,9 +209,9 @@ const navIcons = ['screen','sun','game','cable','more']
 const tileColors = ['', 'cold', 'warm']
 function hero(name,details) {
     const v = live()
-    const status = [label(features.input,v.input),'KVM '+label(features.kvm,v.kvm),'Sync '+label(features['adaptive-sync'],v['adaptive-sync'])]
+    const status = [label(features.input,v.input),'KVM '+label(features.kvm,v.kvm),'Sync '+label(features['adaptive-sync'],v['adaptive-sync'])].filter((_,i)=>v[['input','kvm','adaptive-sync'][i]]!=null)
     const profile = active ? (Object.keys(draft).length ? '◷ ' : '✓ ')+active : t('No profile','Без профиля')
-    return '<div class="hero"><div class="monitor">'+canvasTag+'</div><div class="stand"></div><h2>'+
+    return '<div class="hero"><div class="monitor" style="aspect-ratio:'+panelRatio+';max-width:'+Math.round(240*panelRatio)+'px">'+canvasTag+'</div><div class="stand"></div><h2>'+
         escapeText(name)+'</h2><p>'+escapeText(details)+'</p>'+
         (choosing?'':'<span class="pill">'+escapeText(profile)+'</span><p>'+status.join('　·　')+'</p>')+'</div>'
 }
@@ -230,7 +233,8 @@ function control(id) {
     const caption=glyph[id]?title(glyph[id],f.title):'<b>'+f.title+'</b>'
     const attr=' data-id="'+id+'" aria-label="'+f.title+'"'
     const locked=v.motion && ['brightness','response','adaptive-sync','hdcr','pip','ai-vision'].includes(id)
-    if (n==null || locked) return row(caption,'<small>'+(locked?'MPRT · '+label(f,n):t('Unavailable','Недоступно'))+'</small>','line')
+    if (n==null) return ''
+    if (locked) return row(caption,'<small>'+(locked?'MPRT · '+label(f,n):t('Unavailable','Недоступно'))+'</small>','line')
     if (!f.labels.length) {
         return '<div class="control">'+row(caption,'<output>'+label(f,n)+'</output>')+
             '<input type="range" max="'+f.max+'" value="'+n+'" style="--progress:'+100*n/f.max+'%"'+attr+'></div>'
@@ -244,7 +248,10 @@ function control(id) {
     return '<div class="choices">'+row(caption,off)+'<div class="grid '+(target?'targets':id)+'">'+
         f.labels.map((_,i)=>target && !i?'':choice(f,n,i)).join('')+'</div></div>'
 }
-const controls = ids => '<section>'+ids.split(' ').map(control).join('<hr>')+'</section>'
+const controls = ids => {
+    const rows = ids.split(' ').map(control).filter(Boolean)
+    return rows.length ? '<section>'+rows.join('<hr>')+'</section>' : ''
+}
 function profileColor(p) {
     return tileColors[p.values.temperature===0?1:p.values.temperature===2?2:0]
 }
@@ -254,7 +261,7 @@ function shelf(saved) {
         '" data-action="'+(saved?'load':'template')+'-'+i+'">'+scene(saved?profileColor(p):tileColors[i])+escapeText(p.name)+'</button>').join('')+'</div>'
 }
 function overview() {
-    return hero(path?'MSI · '+path:'MSI MAG401QR',path?'USB HID · 1462:3fa4':'3440 × 1440 · '+t('144 Hz · Demo','144 Гц · Демо'))+
+    return hero(path?panelName:'MSI MAG401QR',path?'USB HID · 1462:3fa4':'3440 × 1440 · '+t('144 Hz · Demo','144 Гц · Демо'))+
         controls('brightness volume')+row('<h2>'+(profiles.length?tabs[4]:t('Templates','Шаблоны'))+'</h2>',
         button('tab-4',t('All profiles ›','Все профили ›')),'bar')+shelf(profiles.length>0)
 }
@@ -272,8 +279,8 @@ function gaming() {
 }
 function inputs() {
     const pip=live().pip
-    return controls('input kvm')+controls('volume')+'<section>'+title('screen',t('Screen mode','Режим экрана'))+
-        '<div class="pipScene">'+canvasTag+'</div>'+control('pip')+'</section>'+
+    return controls('input kvm')+controls('volume')+(pip==null?'':'<section>'+title('screen',t('Screen mode','Режим экрана'))+
+        '<div class="pipScene">'+canvasTag+'</div>'+control('pip')+'</section>')+
         (pip===1?controls('pip-source pip-position pip-size'):pip===2?controls('pbp-source'):'')+controls('info osd-opacity')
 }
 function extra() {

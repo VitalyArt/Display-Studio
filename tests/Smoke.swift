@@ -5,6 +5,15 @@ import SwiftUI
   static func main() throws {
     let schema = try call(["op": "schema"], [Feature].self)
     precondition(schema.count == 30)
+    precondition(Device.match("U2723QE", names: ["MSI MAG401QR", "DELL U2723QE"]) == 1)
+    precondition(Device.match("U2723QE", names: ["U2723QE", "U2723QE"]) == nil)
+    let panel = Monitor(previewOnly: true)
+    panel.current = "hid:test"
+    panel.values = ["brightness": 45, "game": 1]
+    precondition(Set(panel.features.map { $0.id }) == ["brightness", "game"])
+    panel.current = "ddc:test"
+    panel.values = ["red": 23]
+    precondition(panel.features.map { $0.id } == ["red"])
     let bounds = CGRect(x: 0, y: 0, width: 40, height: 40)
     let icons = (1...6).map { Reticle(index: $0).path(in: bounds) }
     precondition(Reticle(index: 0).path(in: bounds).isEmpty)

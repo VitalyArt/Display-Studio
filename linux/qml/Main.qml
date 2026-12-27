@@ -117,7 +117,12 @@ ApplicationWindow {
         let options = spec(k).labels;
         return options.length ? localized(options[v] || String(v)) : String(v);
     }
+    readonly property var panel: studio.screenFor(studio.device, studio.devices)
+    readonly property real panelRatio: studio.device === "demo" ? 3440 / 1440 :
+        panel && panel.size.height > 0 ? panel.size.width / panel.size.height : 16 / 9
     function deviceName() {
+        if (panel && panel.model)
+            return panel.model + (studio.device.startsWith("hid:") ? " · USB HID" : " · DDC/CI");
         if (studio.device === "demo")
             return "MSI MAG401QR · " + t("Demo", "Демо");
         let item = studio.devices.find(d => d.id === studio.device);
@@ -276,6 +281,8 @@ ApplicationWindow {
                     model: root.tabs
                     delegate: ItemDelegate {
                         id: nav
+                        visible: !ready || index < 1 || index > 3 ||
+                            [[], pictures, games, sources][index].some(k => studio.values[k] !== undefined)
                         required property int index
                         required property string modelData
                         Layout.fillWidth: true
@@ -452,8 +459,8 @@ ApplicationWindow {
                             spacing: 6
                             Rectangle {
                                 Layout.alignment: Qt.AlignHCenter
-                                width: 354
-                                height: 154
+                                Layout.preferredWidth: 12 + Math.min(342, 142 * root.panelRatio)
+                                Layout.preferredHeight: 12 + Math.min(142, 342 / root.panelRatio)
                                 radius: 8
                                 color: "#141418"
                                 Preview {

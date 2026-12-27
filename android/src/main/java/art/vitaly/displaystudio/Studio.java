@@ -67,6 +67,22 @@ public final class Studio extends Activity {
         JSONArray info = new JSONArray();
         info.put(device.getDeviceName());
         info.put(serial == null || serial.matches("0*") ? "" : serial);
+        String name = device.getProductName();
+        double ratio = 16.0 / 9;
+        android.hardware.display.DisplayManager displays = getSystemService(android.hardware.display.DisplayManager.class);
+        android.view.Display[] panels = displays.getDisplays(android.hardware.display.DisplayManager.DISPLAY_CATEGORY_PRESENTATION);
+        if (panels.length == 1) {
+            android.view.Display panel = panels[0];
+            String title = panel.getName();
+            if (title.equalsIgnoreCase(name) || title.toUpperCase(java.util.Locale.ROOT).matches(".*(MSI|MAG ?401QR).*")) {
+                android.graphics.Point size = new android.graphics.Point();
+                panel.getRealSize(size);
+                if (size.x > 0 && size.y > 0) ratio = (double) size.x / size.y;
+                name = title;
+            }
+        }
+        info.put(name == null ? "" : name);
+        info.put(String.valueOf(ratio));
         event("connected", info);
     }
 

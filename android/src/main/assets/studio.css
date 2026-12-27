@@ -116,6 +116,7 @@ details button{display:block}
 .meter{height:5px;border-radius:6px;background:#494949;margin:14px 0}
 .meter div{background:#43c997;height:100%;border-radius:inherit}
 .monitor,.gameScene,.compare,.pipScene{overflow:hidden;position:relative}
+.monitor canvas{height:100%;object-fit:cover}
 canvas{display:block;width:100%;height:auto}
 .gameScene,.compare,.pipScene{border-radius:14px;margin-bottom:14px}
 .pipScene{margin-top:14px}

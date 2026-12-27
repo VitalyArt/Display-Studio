@@ -26,6 +26,7 @@ def main():
     dmg = folder / (data["base"] + "-arm64.dmg")
     signature = sign("-p", dmg)
     sign("--verify", dmg, signature)
+    subprocess.run(["swift", "scripts/release/verify.swift", dmg, signature], check=True)
     root = ET.Element("rss", version="2.0")
     channel = ET.SubElement(root, "channel")
     ET.SubElement(channel, "title").text = "Display Studio"

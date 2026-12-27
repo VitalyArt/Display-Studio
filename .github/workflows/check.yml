@@ -109,7 +109,7 @@ jobs:
           codesign --verify --deep --strict "build/Display Studio.app"
           hdiutil verify "build/$BASE-arm64.dmg"
           cp "build/$BASE-arm64.dmg" release/
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: package-${{ matrix.os }}
           path: release/
@@ -137,7 +137,7 @@ jobs:
           version=$(python3 scripts/release/identity.py version)
           build=$(python3 scripts/release/identity.py build)
           android/gradlew -p android -PdisplayVersion="$version" -PdisplayBuild="$build" lintRelease assembleRelease
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
         with:
           name: unsigned-android
@@ -166,7 +166,7 @@ jobs:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: bash scripts/release/android.sh
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: package-android
           path: release/*-android.apk

@@ -91,7 +91,8 @@ jobs:
           mkdir package
           cp target/release/msi-monitor package/display-studio
           ln -s display-studio package/msi-monitor
-          cp README.md LICENSE package/
+          cp docs/cli.md package/README.md
+          cp LICENSE package/
           case "$(uname -m)" in
             x86_64) arch=x86_64 ;;
             aarch64|arm64) arch=arm64 ;;

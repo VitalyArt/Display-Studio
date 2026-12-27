@@ -1,9 +1,21 @@
-const lang = new URLSearchParams(location.search).get('lang') || navigator.language
-const ru = lang.toLowerCase().startsWith('ru')
+function siteLanguage() {
+  const choice = new URLSearchParams(location.search).get('lang')
+  if (choice === 'en' || choice === 'ru') return choice
+
+  // Browsers expose a default locale, which may differ from the OS language.
+  try {
+    const locale = Intl.DateTimeFormat().resolvedOptions().locale
+    return /^ru(?:-|$)/i.test(locale) ? 'ru' : 'en'
+  } catch {
+    return 'en'
+  }
+}
+
+const ru = siteLanguage() === 'ru'
 document.documentElement.lang = ru ? 'ru' : 'en'
 if (ru) {
-  document.title = 'Display Studio — Управление мониторами на Mac, Linux и Android'
-  document.querySelector('meta[name="description"]').content = 'Управление внешними мониторами на macOS, Linux и Android. Профили, DDC/CI и экспериментальное управление MSI по USB.'
+  document.title = 'Display Studio — Управление мониторами MSI на Mac, Linux и Android'
+  document.querySelector('meta[name="description"]').content = 'Настраивайте мониторы MSI на macOS, Linux и Android. Выбирайте игровые режимы и сохраняйте профили. Для других марок доступны базовые настройки через DDC/CI.'
   document.querySelectorAll('[data-ru]').forEach(el => { el.textContent = el.dataset.ru })
   document.querySelectorAll('[data-shot]').forEach(el => {
     el.src = el.dataset.shot + '-ru.png'
@@ -12,7 +24,11 @@ if (ru) {
 }
 const toggle = document.querySelector('#language')
 toggle.textContent = ru ? 'EN' : 'RU'
-toggle.onclick = () => { location.search = ru ? '?lang=en' : '?lang=ru' }
+toggle.onclick = () => {
+  const url = new URL(location.href)
+  url.searchParams.set('lang', ru ? 'en' : 'ru')
+  location.assign(url)
+}
 
 async function downloads() {
   const response = await fetch('releases.json', {cache:'no-cache'})

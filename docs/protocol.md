@@ -26,7 +26,7 @@ USB HID 1462:3fa4 uses 64-byte frames with report ID 01, ASCII, CR and zero padd
 
 The core reads first, validates replies and reads back after writing. An interrupted write is never automatically retried. A readback does not confirm a visible effect.
 
-DDC/CI uses hex VCP codes 10, 12, 62 and 60 for brightness, contrast, volume and input. The experimental MAG401QR map uses decimal 17, 18, 15 and 27 for HDMI 1, HDMI 2, DP and USB-C. Other displays require an input list. Channel selection is manual.
+All DDC/CI drivers use hex VCP codes 10, 12, 16, 18, 1A and 62 for brightness, contrast, red, green, blue and volume. Desktop drivers also support input (60) when the mapping is known. Linux uses the DRM connector’s DDC bus at seven-bit address 0x37. Android uses the same Get/Set VCP messages through an I²C-Tiny-USB bridge, checking the EDID at 0x50 before writes. Both validate reply length, checksum, echoed code, result and range, and read back changes. The experimental MAG401QR map uses decimal 17, 18, 15 and 27 for HDMI 1, HDMI 2, DP and USB-C. Other displays require an input list. Channel selection is manual.
 
 ## Reproduce the comparison
 

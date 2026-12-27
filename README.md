@@ -16,10 +16,12 @@ Control external monitors on **macOS, Linux and Android**. Preview picture setti
 
 | Connection | Controls | Requirements |
 | --- | --- | --- |
-| DDC/CI, multiple brands | Brightness, contrast, volume and supported inputs | Enable DDC/CI on the panel. Install [m1ddc](https://github.com/waydabber/m1ddc) on Apple silicon or [ddcutil](https://www.ddcutil.com/) with access to the relevant I²C bus on Linux. Docks and cables can limit support. |
+| DDC/CI, multiple brands | Brightness, contrast, RGB gain, volume and supported inputs | Enable DDC/CI on the panel. The Apple silicon app includes [m1ddc](https://github.com/waydabber/m1ddc). The standalone Mac CLI needs a separate copy. Linux includes an i2c-dev driver and can also use an existing ddcutil installation. Docks and cables can limit support. |
 | MSI USB HID | [30 experimental settings](docs/commands.md) including gaming, PIP/PBP and KVM | Data-capable USB connection and controller 1462:3fa4. Other models share this ID. Verify the selected device before applying changes. On Linux check permissions on its hidraw node. |
-| Android 8.0+ | Experimental MSI USB HID and demo mode | USB host support and a data cable for hardware access. Android hardware testing is pending. |
+| Android 8.0+ | Experimental DDC/CI, MSI USB HID and demo mode | USB host with an I²C-Tiny-USB DDC adapter or an MSI data cable. Android hardware testing is pending. |
 | Demo | In-memory display, no hardware writes | No monitor or DDC utility required |
+
+The desktop apps probe settings when you select a display. Controls appear after successful reads, so changing a preset may require a refresh. Overview matches the connection to a system screen and uses its current aspect ratio. Unmatched displays default to 16:9. Demo uses 3440 × 1440.
 
 Inputs depend on known codes. On Mac, input switching over DDC is limited to the experimental MAG401QR mapping. Linux also uses reported capabilities. Percentage controls use the display's reported range. Missing or unreadable features may be unavailable.
 
@@ -41,7 +43,9 @@ The first upgrade from MSI Display requires manual installation. Quit the old ap
 
 <img src="site/android-overview-en.png" width="30%" alt="Android overview and profiles"> <img src="site/android-picture-en.png" width="30%" alt="Picture comparison on Android"> <img src="site/android-gaming-en.png" width="30%" alt="Android gaming controls">
 
-Choose **Open demo** to explore all 30 settings without hardware. To connect a monitor, plug its upstream USB data port into an Android device with USB host support. Tap **Scan**, select the MSI controller (`1462:3fa4`) and grant USB access. Compare the readings with the monitor menu.
+Choose **Open demo** to explore all 30 settings without hardware. To connect MSI HID, plug its upstream USB data port into an Android device with USB host support. Tap **Scan**, select the MSI controller (`1462:3fa4`) and grant USB access. Compare the readings with the monitor menu.
+
+For **Android DDC/CI**, use a USB host device and an I²C-Tiny-USB adapter (`0403:c631` or `1c40:0534`) connected to the monitor’s DDC bus. Select the adapter and grant USB permission. An ordinary USB-C video cable or HDMI dongle alone does not provide this interface. No separate software or root access is required. The driver requires a readable EDID and supports brightness, contrast, RGB gain and volume. Profiles for this connection are session-only because adapter serials do not identify the panel.
 
 - **Overview** gives quick access to brightness, volume and profiles.
 - **Picture** shows a simulated preview. Drag the divider to compare edits with the current settings.

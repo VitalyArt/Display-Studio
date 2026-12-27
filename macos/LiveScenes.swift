@@ -140,10 +140,11 @@ struct SourceScene: View {
   }
 }
 struct MonitorFrame<Content: View>: View {
+  var ratio: CGFloat = 3440.0 / 1440
   @ViewBuilder var content: () -> Content
   var body: some View {
     VStack(spacing: 0) {
-      content().aspectRatio(3440.0 / 1440, contentMode: .fit)
+      content().aspectRatio(ratio, contentMode: .fit)
         .clipShape(RoundedRectangle(cornerRadius: 6))
         .padding(6).padding(.bottom, 4).background(
           Color(white: 0.095), in: RoundedRectangle(cornerRadius: 11)

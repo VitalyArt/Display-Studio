@@ -28,6 +28,18 @@ struct Device: Codable, Identifiable {
   var id: String
   var label: String
   var identity: String?
+  var model: String?
+  var screenID: CGDirectDisplayID?
+
+  static func match(_ model: String, names: [String]) -> Int? {
+    let key = model.uppercased().filter { $0.isLetter || $0.isNumber }
+    let matches = names.indices.filter { i in
+      let name = names[i].uppercased().filter { $0.isLetter || $0.isNumber }
+      return name == key
+        || (min(name.count, key.count) >= 5 && (name.hasSuffix(key) || key.hasSuffix(name)))
+    }
+    return matches.count == 1 ? matches.first : nil
+  }
 }
 struct Profile: Codable, Identifiable {
   var id = UUID()
@@ -197,7 +209,7 @@ final class Monitor: ObservableObject {
   }
   @Published var rules: [Rule] = load("rules") { didSet { save(rules, "rules") } }
   var features: [Feature] {
-    guard current.hasPrefix("ddc:") else { return catalog }
+
     return catalog.filter { values[$0.id] != nil }
   }
   private let catalog = (try? call(["op": "schema"], [Feature].self)) ?? []
@@ -228,6 +240,10 @@ final class Monitor: ObservableObject {
     lastProfiles =
       UserDefaults.standard.dictionary(forKey: "lastProfiles") as? [String: String] ?? [:]
     scan()
+    tokens.append(
+      NotificationCenter.default.addObserver(
+        forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
+      ) { [weak self] _ in self?.scheduleScan() })
     let nc = NSWorkspace.shared.notificationCenter
     tokens.append(
       nc.addObserver(
@@ -307,6 +323,60 @@ final class Monitor: ObservableObject {
       self.apply(p, automatic: rule.route)
     }
   }
+  private var pendingScan: DispatchWorkItem?
+  private func scheduleScan() {
+    pendingScan?.cancel()
+    let task = DispatchWorkItem { [weak self] in
+      guard let self else { return }
+      if self.busy { self.scheduleScan() } else { self.scan() }
+    }
+    pendingScan = task
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6, execute: task)
+  }
+
+  var screenMode: CGDisplayMode? {
+    guard let id = devices.first(where: { $0.id == current })?.screenID else { return nil }
+    return CGDisplayCopyDisplayMode(id)
+  }
+
+  private func identifyScreens() {
+    let screens = NSScreen.screens.compactMap {
+      screen -> (name: String, id: CGDirectDisplayID, uuid: String)? in
+      guard
+        let id = (screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?
+          .uint32Value,
+        CGDisplayIsBuiltin(id) == 0
+      else { return nil }
+      let uuid =
+        CGDisplayCreateUUIDFromDisplayID(id).map {
+          CFUUIDCreateString(nil, $0.takeRetainedValue()) as String
+        } ?? ""
+      return (screen.localizedName, id, uuid)
+    }
+    let hid = devices.indices.filter { devices[$0].id.hasPrefix("hid:") }
+    for i in devices.indices {
+      let raw = devices[i].model ?? ""
+      let usb = hid.contains(i)
+      let name = raw.components(separatedBy: " (").first ?? raw
+      var match =
+        screens.firstIndex { !$0.uuid.isEmpty && raw.localizedCaseInsensitiveContains($0.uuid) }
+        ?? Device.match(name, names: screens.map(\.name))
+      if usb && hid.count == 1 && match == nil {
+        let msi = screens.indices.filter {
+          let label = screens[$0].name.uppercased()
+          return label.hasPrefix("MSI")
+            || label.replacingOccurrences(of: " ", with: "").contains("MAG401QR")
+            || CGDisplayVendorNumber(screens[$0].id) == 0x3669
+        }
+        if msi.count == 1 { match = msi.first }
+      }
+      guard let match else { continue }
+      let screen = screens[match]
+      devices[i].screenID = screen.id
+      devices[i].label = screen.name + (usb ? " · USB HID" : " · DDC/CI")
+    }
+  }
+
   func scan() {
     guard !busy else { return }
     busy = true
@@ -316,15 +386,9 @@ final class Monitor: ObservableObject {
         self.busy = false
         self.devices = (try? result.get()) ?? []
         if self.devices.isEmpty && !self.previewOnly && self.current != "demo" {
-          self.status = L("No displays found. Check the cable and m1ddc installation.")
+          self.status = L("No compatible external display found. Check the connection and DDC/CI.")
         }
-        let hid = self.devices.indices.filter { self.devices[$0].id.hasPrefix("hid:") }
-        let displays = NSScreen.screens.filter {
-          $0.localizedName.uppercased().replacingOccurrences(of: " ", with: "").contains("MAG401QR")
-        }
-        if hid.count == 1, displays.count == 1 {
-          self.devices[hid[0]].label = "MSI MAG401QR · USB HID"
-        }
+        self.identifyScreens()
         if case .failure(let e) = result { self.status = e.localizedDescription }
         if !self.current.isEmpty && self.current != "demo"
           && !self.devices.contains(where: { $0.id == self.current })
@@ -365,7 +429,7 @@ final class Monitor: ObservableObject {
   }
   func apply(_ profile: Profile, automatic: Bool? = nil) {
     guard profile.owner == owner || (previewOnly && profile.owner == nil) else { return }
-    if current.hasPrefix("ddc:") && !profile.values.keys.allSatisfy({ values[$0] != nil }) {
+    if !previewOnly && !profile.values.keys.allSatisfy({ values[$0] != nil }) {
       status = L("Unavailable")
       return
     }

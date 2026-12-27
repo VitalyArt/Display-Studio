@@ -72,8 +72,8 @@ class Studio : public QObject {
             devices = result.toList();
             note(QString::number(devices.size()) + (ru ? " устройств" : " devices"));
             if (devices.isEmpty())
-                note(ru ? "Проверьте ddcutil, I²C и права на hidraw"
-                        : "Check ddcutil, I²C and hidraw permissions");
+                note(ru ? "Проверьте I²C и права на hidraw"
+                        : "Check I²C and hidraw permissions");
         } else {
             auto m = result.toMap();
             bool writing = m.contains("after");
@@ -191,6 +191,29 @@ class Studio : public QObject {
                                              SLOT(sleep(bool)));
     }
     ~Studio() { worker.waitForFinished(); }
+    Q_INVOKABLE QScreen *screenFor(QString id, QVariantList entries) const {
+        for (const auto &entry : entries) {
+            const auto d = entry.toMap();
+            if (d.value("id") != id)
+                continue;
+            const bool hid = id.startsWith("hid:");
+            const auto fields = d.value("model").toString().split(':');
+            const auto model = fields.value(hid ? 0 : 1).simplified();
+            QList<QScreen *> matches;
+            for (auto *screen : QGuiApplication::screens()) {
+                if (!hid && !fields.value(2).isEmpty() && !screen->serialNumber().isEmpty()
+                    && fields.value(2) != screen->serialNumber())
+                    continue;
+                if ((!model.isEmpty() && screen->model().simplified().compare(model, Qt::CaseInsensitive) == 0)
+                    || (hid && (screen->manufacturer().startsWith("MSI", Qt::CaseInsensitive)
+                                || screen->model().contains("MAG401QR", Qt::CaseInsensitive))))
+                    matches.append(screen);
+            }
+            if (matches.size() == 1)
+                return matches.first();
+        }
+        return nullptr;
+    }
     Q_INVOKABLE void scan() {
         if (busy)
             return;

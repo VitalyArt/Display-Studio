@@ -139,9 +139,27 @@ struct Dashboard: View {
   @State var pending: Device?
   @State var editor: Profile?
   @State var rule: Rule?
+  var tabs: [Tab] {
+    Tab.allCases.filter { tab in
+      switch tab {
+      case .image:
+        return [
+          "brightness", "contrast", "temperature", "eye", "sharpness", "red", "green", "blue",
+          "info", "osd-opacity",
+        ].contains { m.values[$0] != nil }
+      case .gaming:
+        return [
+          "game", "response", "motion", "adaptive-sync", "night", "hdcr", "ai-vision", "scope",
+          "fps", "timer", "crosshair",
+        ].contains { m.values[$0] != nil }
+      case .sources: return ["input", "kvm", "volume", "pip"].contains { m.values[$0] != nil }
+      default: return true
+      }
+    }
+  }
   var body: some View {
     NavigationSplitView {
-      List(Tab.allCases.filter { !m.current.hasPrefix("ddc:") || $0 != .gaming }, selection: $tab) {
+      List(tabs, selection: $tab) {
         t in Label(L(t.rawValue), systemImage: t.icon).tag(t)
       }
       .navigationSplitViewColumnWidth(min: 175, ideal: 195)
@@ -218,7 +236,9 @@ struct Dashboard: View {
         }.font(.callout).padding(12)
       }.navigationTitle(L(tab?.rawValue ?? "Display Studio"))
     }.frame(minWidth: 780, minHeight: 560)
-      .onChange(of: m.current) { _, id in if id.hasPrefix("ddc:"), tab == .gaming { tab = .home } }
+      .onChange(of: tabs) { _, next in
+        if let selected = tab, !next.contains(selected) { tab = .home }
+      }
       .background(WindowGuard(monitor: m))
       .alert(
         L("Verify display"),

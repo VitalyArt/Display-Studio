@@ -123,3 +123,19 @@ fn crosshair_is_independent_of_optix_scope() {
         assert!(setting.packet(Some(max + 1)).is_err());
     }
 }
+
+#[test]
+fn ddc_probe_reports_only_readable_standard_controls() {
+    let mut panel = Fake {
+        fail: Some("volume"),
+        ..Default::default()
+    };
+    let result = execute(&mut panel, &json!({"op":"read","device":"ddc:test"})).unwrap();
+    let values = result["values"].as_object().unwrap();
+    assert_eq!(values.len(), 6);
+    for key in ["brightness", "contrast", "input", "red", "green", "blue"] {
+        assert!(values.contains_key(key));
+    }
+    assert_eq!(result["errors"]["volume"], "timeout");
+    assert!(panel.writes.is_empty());
+}

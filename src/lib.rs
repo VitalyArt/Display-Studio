@@ -39,7 +39,10 @@ fn execute(t: &mut dyn Transport, q: &Value) -> Result<Value, String> {
             for s in SETTINGS {
                 if q["device"].as_str().is_some_and(|v| v.starts_with("ddc:"))
                     && q["op"] == "read"
-                    && !matches!(s.name, "input" | "brightness" | "volume" | "contrast")
+                    && !matches!(
+                        s.name,
+                        "input" | "brightness" | "volume" | "contrast" | "red" | "green" | "blue"
+                    )
                 {
                     continue;
                 }

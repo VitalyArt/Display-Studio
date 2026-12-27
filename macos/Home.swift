@@ -27,21 +27,17 @@ struct Home: View {
   var displayMode: String {
     guard !m.current.isEmpty else { return L("Waiting for a display") }
     if m.current == "demo" { return L("3440 × 1440  ·  144 Hz  ·  Demo") }
-    if m.current.hasPrefix("ddc:") { return "DDC/CI" }
-    let found = NSScreen.screens.filter {
-      $0.localizedName.uppercased().replacingOccurrences(of: " ", with: "").contains("MAG401QR")
-    }
-    guard found.count == 1,
-      let id = found[0].deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber,
-      let mode = CGDisplayCopyDisplayMode(id.uint32Value)
-    else { return m.display("input") }
+    guard let mode = m.screenMode else { return m.current.hasPrefix("ddc:") ? "DDC/CI" : "USB HID" }
     return "\(mode.pixelWidth) × \(mode.pixelHeight)"
       + (mode.refreshRate > 0 ? L("  ·  %@ Hz", "\(Int(mode.refreshRate.rounded()))") : "")
   }
   var body: some View {
     VStack(alignment: .leading, spacing: 18) {
       VStack(spacing: 14) {
-        MonitorFrame { Picture(v: live) }.frame(maxWidth: 490)
+        let ratio =
+          m.screenMode.map { CGFloat($0.pixelWidth) / CGFloat(max(1, $0.pixelHeight)) }
+          ?? (m.current == "demo" ? 3440.0 / 1440 : 16.0 / 9)
+        MonitorFrame(ratio: ratio) { Picture(v: live) }.frame(maxWidth: min(490, 290 * ratio + 12))
         VStack(spacing: 5) {
           Text(m.deviceName).font(.title2.bold())
           Text(displayMode).foregroundStyle(.secondary).monospacedDigit()
@@ -66,9 +62,11 @@ struct Home: View {
           }.font(.callout).padding(.horizontal, 12).padding(.vertical, 6)
             .background(.regularMaterial, in: Capsule()).padding(.horizontal)
           HStack(spacing: 15) {
-            Label(m.display("input"), systemImage: "cable.connector")
-            if !m.current.hasPrefix("ddc:") {
+            if live["input"] != nil { Label(m.display("input"), systemImage: "cable.connector") }
+            if live["kvm"] != nil {
               Text("KVM · " + m.display("kvm"))
+            }
+            if live["adaptive-sync"] != nil {
               Text("Adaptive Sync · " + m.display("adaptive-sync"))
             }
           }.font(.callout)

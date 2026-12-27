@@ -136,6 +136,7 @@ extension View {
 struct CompareScene: View {
   var v: Settings
   var original: Settings
+  var modelName = "Display Studio"
   @State private var divider = 0.42
   @State private var loupe = false
   var body: some View {
@@ -152,7 +153,7 @@ struct CompareScene: View {
           Text(L("After")).tagOnScreen()
         }.padding(12).frame(maxHeight: .infinity, alignment: .top)
         if v["info"] == 1 {
-          Text("MAG401QR").font(.caption.bold()).foregroundStyle(.white).padding(10).background(
+          Text(modelName).font(.caption.bold()).foregroundStyle(.white).padding(10).background(
             .black.opacity(0.9 - v.n("osd-opacity") * 0.12), in: RoundedRectangle(cornerRadius: 8)
           ).padding().frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
         }

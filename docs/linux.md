@@ -13,7 +13,7 @@ Closing the window discards the draft and keeps automation running only when a s
 
 ### Devices
 
-- Enable DDC/CI in the display menu. Check `ddcutil detect --brief` as the same user and verify access to the relevant I²C bus. Docks and cables may limit available controls.
+- Enable DDC/CI in the display menu. The built-in driver uses the DRM connector EDID and its DDC link. The DEB loads i2c-dev and requests active-seat access only to external DRM display buses. If controls are missing, check access to the corresponding /dev/i2c-N and rescan after reconnecting. If installed, ddcutil remains available for compatibility. Docks and cables may limit available controls.
 - MSI USB HID requires a data cable and access to the correct hidraw node. The experimental controller ID is 1462:3fa4. Verify the monitor before applying changes. The package does not grant unrestricted device access.
 - If the display lacks a unique identity, profiles become unassigned after disconnect. Assign them manually to a known display. Rules require a unique identity. Select the monitor again after waking up.
 
@@ -35,7 +35,7 @@ Use a current stable Rust toolchain with Cargo.lock v4 support. On Ubuntu 24.04 
 
 ```sh
 sudo apt install git build-essential cmake python3 pkg-config libudev-dev \
-  qt6-base-dev qt6-declarative-dev qt6-wayland ddcutil \
+  qt6-base-dev qt6-declarative-dev qt6-wayland \
   qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts \
   qml6-module-qtquick-templates qml6-module-qtquick-window qml6-module-qtqml-workerscript
 make linux-deb

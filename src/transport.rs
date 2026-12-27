@@ -1,3 +1,6 @@
+#[cfg(any(target_os = "linux", test))]
+#[path = "linux_ddc.rs"]
+mod linux_ddc;
 use super::*;
 use hidapi::{HidApi, HidDevice};
 use std::process::Command;
@@ -87,7 +90,12 @@ fn detect(text: &str, mac: bool) -> Vec<Value> {
                 .is_some_and(|v| !v.trim().trim_matches('0').is_empty())
         };
         let identity = stable.then(|| format!("ddc:{signature}"));
-        entries.push(json!({"id":format!("ddc:{index}:{signature}"),"identity":identity,"label":format!("DDC · {label}"),"model":label}));
+        let title = if mac {
+            label.split(" (").next().unwrap_or(label).to_string()
+        } else {
+            label.split(':').take(2).collect::<Vec<_>>().join(" ")
+        };
+        entries.push(json!({"id":format!("ddc:{index}:{signature}"),"identity":identity,"label":format!("DDC · {title}"),"model":label}));
     }
     entries
 }
@@ -108,7 +116,7 @@ fn unique(entries: &mut [Value]) {
 pub fn list() -> Result<Value, String> {
     let mut devices = Vec::new();
     if let Ok(api) = HidApi::new() {
-        devices.extend(candidates(&api).map(|d|json!({"id":key(d),"identity":hid_identity(d),"label":format!("MSI · USB HID · {}", d.path().to_string_lossy())})));
+        devices.extend(candidates(&api).map(|d|json!({"id":key(d),"identity":hid_identity(d),"model":d.product_string(),"label":format!("MSI · USB HID · {}", d.product_string().unwrap_or("1462:3fa4"))})));
     }
     let output = if cfg!(target_os = "macos") {
         Command::new(mac_tool()).args(["display", "list"]).output()
@@ -120,6 +128,14 @@ pub fn list() -> Result<Value, String> {
             &String::from_utf8_lossy(&out.stdout),
             cfg!(target_os = "macos"),
         ));
+    }
+    #[cfg(any(target_os = "linux", test))]
+    if cfg!(target_os = "linux")
+        && !devices
+            .iter()
+            .any(|d| d["id"].as_str().is_some_and(|id| id.starts_with("ddc:")))
+    {
+        devices.extend(linux_ddc::scan(std::path::Path::new("/sys/class/drm")));
     }
     unique(&mut devices);
     Ok(json!(devices))
@@ -161,15 +177,32 @@ impl Transport for Hid {
         }
     }
 }
-fn mac_tool() -> &'static str {
+fn bundled_tool(exe: &std::path::Path) -> Option<std::path::PathBuf> {
+    let contents = exe.parent()?.parent()?;
+    exe.ends_with("Contents/MacOS/DisplayStudio")
+        .then(|| contents.join("Helpers/m1ddc"))
+}
+
+fn mac_tool() -> std::path::PathBuf {
+    // The app always uses its signed helper, even if PATH contains another copy.
+    if let Some(path) = std::env::current_exe()
+        .ok()
+        .and_then(|exe| bundled_tool(&exe))
+    {
+        return path;
+    }
+    // Preserve standalone CLI support.
     ["/opt/homebrew/bin/m1ddc", "/usr/local/bin/m1ddc"]
         .into_iter()
         .find(|p| std::path::Path::new(p).exists())
         .unwrap_or("m1ddc")
+        .into()
 }
 pub struct Ddc {
     id: String,
     selector: String,
+    #[cfg(any(target_os = "linux", test))]
+    bus: Option<linux_ddc::Bus>,
     inputs: Vec<u16>,
     maxima: BTreeMap<String, u16>,
 }
@@ -202,6 +235,19 @@ fn capabilities(raw: &str) -> Vec<u16> {
 }
 const INPUTS: [u16; 4] = [17, 18, 15, 27];
 impl Ddc {
+    fn normalize(&mut self, s: &Setting, n: u16, max: u16) -> Result<u8, String> {
+        if s.name == "input" {
+            return INPUTS
+                .iter()
+                .position(|&code| code == n && self.inputs.contains(&code))
+                .map(|v| v as u8)
+                .ok_or("unknown input".into());
+        }
+        let pct = percentage(n, max)?;
+        self.maxima.insert(s.name.into(), max);
+        Ok(pct)
+    }
+
     fn lookup(id: &str) -> Result<Value, String> {
         list()?
             .as_array()
@@ -221,9 +267,15 @@ impl Ddc {
             .unwrap_or_default()
             .replace(' ', "")
             .to_uppercase();
+        #[cfg(any(target_os = "linux", test))]
+        let bus = if d["native"] == true {
+            Some(linux_ddc::Bus::open(&selector)?)
+        } else {
+            None
+        };
         let inputs = if model.contains("MAG401QR") {
             INPUTS.to_vec()
-        } else if cfg!(target_os = "linux") {
+        } else if cfg!(target_os = "linux") && d["native"] != true {
             Command::new("ddcutil")
                 .args(["--bus", &selector, "capabilities", "--terse"])
                 .output()
@@ -237,18 +289,26 @@ impl Ddc {
         Ok(Self {
             id: id.to_owned(),
             selector,
+            #[cfg(any(target_os = "linux", test))]
+            bus,
             inputs,
             maxima: BTreeMap::new(),
         })
     }
-    fn command(&self, key: &str, action: &str, value: Option<u16>) -> Result<String, String> {
-        let (name, code) = match key {
+    fn control(key: &str) -> Result<(&'static str, &'static str), String> {
+        Ok(match key {
             "brightness" => ("luminance", "10"),
             "contrast" => ("contrast", "12"),
+            "red" => ("red", "16"),
+            "green" => ("green", "18"),
+            "blue" => ("blue", "1A"),
             "volume" => ("volume", "62"),
             "input" => ("input", "60"),
             _ => return Err("HID only".into()),
-        };
+        })
+    }
+    fn command(&self, key: &str, action: &str, value: Option<u16>) -> Result<String, String> {
+        let (name, code) = Self::control(key)?;
         let mut cmd = if cfg!(target_os = "macos") {
             let mut c = Command::new(mac_tool());
             c.args(["display", &self.selector, action, name]);
@@ -269,10 +329,15 @@ impl Ddc {
         }
         let out = cmd.output().map_err(err)?;
         if !out.status.success() {
-            return Err(format!(
-                "DDC failed: {}",
-                String::from_utf8_lossy(&out.stderr).trim()
-            ));
+            // m1ddc reports some failures on stdout, ddcutil typically uses stderr.
+            let stderr = String::from_utf8_lossy(&out.stderr);
+            let stdout = String::from_utf8_lossy(&out.stdout);
+            let detail = [stderr.trim(), stdout.trim()]
+                .into_iter()
+                .find(|s| !s.is_empty())
+                .map(str::to_owned)
+                .unwrap_or_else(|| out.status.to_string());
+            return Err(format!("DDC failed: {detail}"));
         }
         Ok(String::from_utf8_lossy(&out.stdout).trim().into())
     }
@@ -280,6 +345,17 @@ impl Ddc {
 impl Transport for Ddc {
     fn read(&mut self, s: &Setting) -> Result<u8, String> {
         let input = s.name == "input";
+        #[cfg(any(target_os = "linux", test))]
+        if let Some(bus) = &self.bus {
+            if input && self.inputs.is_empty() {
+                self.inputs = bus.inputs()?;
+            }
+            if !input || !self.inputs.is_empty() {
+                let code = u8::from_str_radix(Self::control(s.name)?.1, 16).map_err(err)?;
+                let (n, max) = bus.read(code)?;
+                return self.normalize(s, n, max);
+            }
+        }
         if input && self.inputs.is_empty() {
             return Err("Input list unavailable".into());
         }
@@ -296,16 +372,7 @@ impl Transport for Ddc {
         } else {
             parse_linux(&raw)?
         };
-        if input {
-            return INPUTS
-                .iter()
-                .position(|&code| code == n && self.inputs.contains(&code))
-                .map(|v| v as u8)
-                .ok_or("unknown input".into());
-        }
-        let pct = percentage(n, max)?;
-        self.maxima.insert(s.name.into(), max);
-        Ok(pct)
+        self.normalize(s, n, max)
     }
     fn write(&mut self, s: &Setting, v: u8) -> Result<(), String> {
         let raw = if s.name == "input" {
@@ -318,12 +385,30 @@ impl Transport for Ddc {
             ((u32::from(v) * u32::from(*max) + 50) / 100) as u16
         };
         Self::lookup(&self.id)?;
+        #[cfg(any(target_os = "linux", test))]
+        if let Some(bus) = &self.bus {
+            let code = u8::from_str_radix(Self::control(s.name)?.1, 16).map_err(err)?;
+            return bus.write(code, raw);
+        }
         self.command(s.name, "set", Some(raw)).map(|_| ())
     }
 }
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn helper_location() {
+        use std::path::Path;
+        let app = Path::new("/Volumes/External Disk/Display Studio.app/Contents");
+        assert_eq!(
+            bundled_tool(&app.join("MacOS/DisplayStudio")),
+            Some(app.join("Helpers/m1ddc"))
+        );
+        assert_eq!(
+            bundled_tool(Path::new("/usr/local/bin/display-studio")),
+            None
+        );
+    }
     #[test]
     fn discovery() {
         let devices = detect(

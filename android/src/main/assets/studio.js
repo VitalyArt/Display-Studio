@@ -2,9 +2,9 @@ const ru = navigator.language.startsWith('ru')
 const t = (en, russian) => ru ? russian : en
 const tabs = t('Overview|Picture|Gaming|Inputs & sound|Profiles|Automation|Diagnostics',
     'Обзор|Изображение|Игры|Входы и звук|Профили|Автоматизация|Диагностика').split('|')
-const names = t('Game mode|HDCR|Adaptive Sync|MPRT|FPS counter|Timer|Crosshair|Crosshair color|Optix Scope|AI Vision|Menu opacity|Information|Temperature|Response time|Night vision|Eye saver|Screen mode|PIP source|PBP source|Window size|Position|Red|Green|Blue|Sharpness|Contrast|Brightness|Volume|Input|KVM',
-    'Игровой режим|HDCR|Adaptive Sync|MPRT|Счётчик FPS|Таймер|Прицел|Цвет прицела|Optix Scope|AI Vision|Прозрачность меню|Информация|Температура|Время отклика|Ночное видение|Защита глаз|Режим экрана|Источник PIP|Источник PBP|Размер окна|Позиция|Красный|Зелёный|Синий|Резкость|Контрастность|Яркость|Громкость|Вход|KVM').split('|')
-const translations = {Off:'Выкл.',On:'Вкл.',Auto:'Авто',User:'Свой',Racing:'Гонки',White:'Белый',Red:'Красный',
+const names = t('Game mode|HDCR|Adaptive Sync|MPRT|FPS counter|Timer|Crosshair|Crosshair color|Optix Scope|AI Vision|Menu opacity|Information|Temperature|Response time|Night vision|Eye saver|Screen mode|PBP layout|PIP source|PBP source|Window size|Position|Red|Green|Blue|Sharpness|Contrast|Brightness|Volume|Input|KVM',
+    'Игровой режим|HDCR|Adaptive Sync|MPRT|Счётчик FPS|Таймер|Прицел|Цвет прицела|Optix Scope|AI Vision|Прозрачность меню|Информация|Температура|Время отклика|Ночное видение|Защита глаз|Режим экрана|Раскладка PBP|Источник PIP|Источник PBP|Размер окна|Позиция|Красный|Зелёный|Синий|Резкость|Контрастность|Яркость|Громкость|Вход|KVM').split('|')
+const translations = {'Mode 1':'Режим 1','Mode 2':'Режим 2',Off:'Выкл.',On:'Вкл.',Auto:'Авто',User:'Свой',Racing:'Гонки',White:'Белый',Red:'Красный',
     Cool:'Холодная',Normal:'Обычная',Warm:'Тёплая',Custom:'Своя',Fast:'Быстро',Fastest:'Максимум',
     Strong:'Сильно',Strongest:'Максимум',Small:'Малое',Medium:'Среднее',Large:'Большое',
     'Top left':'Слева вверху','Top right':'Справа вверху','Bottom left':'Слева внизу','Bottom right':'Справа внизу'}
@@ -119,6 +119,7 @@ function receive(type,data) {
     const failed = Object.keys(errors)
     const writing = Object.keys(draft).length > 0
     if (!writing) current = {}
+    if (path && 'pip' in values) delete current['pbp-layout']
     Object.assign(current,values)
     draft = {}
     message = failed.length ? (writing ? t('Write unconfirmed. Refresh before retrying.','Запись не подтверждена. Обновите данные.') :
@@ -246,8 +247,8 @@ function control(id) {
         return '<div class="control">'+row(caption,'<output>'+label(f,n)+'</output>')+
             '<input type="range" max="'+f.max+'" value="'+n+'" style="--progress:'+100*n/f.max+'%"'+attr+'></div>'
     }
-    if (f.max===1) return '<label class="row line">'+caption+'<input type="checkbox"'+attr+(n?' checked':'')+'></label>'
-    if (['response','night','timer','pip-source','pbp-source','pip-position','pip-size'].includes(id)) {
+    if (f.max===1 && id!=='pbp-layout') return '<label class="row line">'+caption+'<input type="checkbox"'+attr+(n?' checked':'')+'></label>'
+    if (['response','night','timer','pbp-layout','pip-source','pbp-source','pip-position','pip-size'].includes(id)) {
         return row(caption,'<select'+attr+'>'+f.labels.map((_,i)=>'<option value="'+i+'"'+(i===n?' selected':'')+'>'+label(f,i)+'</option>').join('')+'</select>','line')
     }
     const target=id==='crosshair'
@@ -288,7 +289,7 @@ function inputs() {
     const pip=live().pip
     return controls('input kvm')+controls('volume')+(pip==null?'':'<section>'+title('screen',t('Screen mode','Режим экрана'))+
         '<div class="pipScene">'+canvasTag+'</div>'+control('pip')+'</section>')+
-        (pip===1?controls('pip-source pip-position pip-size'):pip===2?controls('pbp-source'):'')+controls('info osd-opacity')
+        (pip===1?controls('pip-source pip-position pip-size'):pip===2?controls('pbp-layout pbp-source'):'')+controls('info osd-opacity')
 }
 function extra() {
     return '<section>'+row(title('screen',path?(ddc?'DDC/CI':'MSI USB'):'MSI MAG401QR'),button('devices',t('Change','Сменить')))+
@@ -358,9 +359,12 @@ function render() {
     main.scrollTop=scroll
     document.querySelectorAll('button,input,select').forEach(el=>el.disabled=busy)
 }
+function available(id,values) {
+    return id in current || (id==='pbp-layout' && values.pip===2 && 'pip' in current)
+}
 function stage(values) {
     draft = {}
-    for (const id in values) if (id in current && values[id]!==current[id]) draft[id]=values[id]
+    for (const id in values) if (available(id,values) && values[id]!==current[id]) draft[id]=values[id]
 }
 function apply() {
     const v = live()
@@ -430,6 +434,7 @@ document.onclick = e => {
         const value=Number(el.dataset.value)
         if (value===current[key]) delete draft[key]
         else draft[key]=value
+        if (key==='pip' && value!==2) delete draft['pbp-layout']
         active=''
         render()
         if (instant && Object.keys(draft).length===1) apply()
@@ -472,7 +477,7 @@ document.onclick = e => {
             const item = action==='load'?p:templates[i]
             stage(item.values)
             active=item.name
-            if (Object.keys(item.values).some(key=>!(key in current))) {
+            if (Object.keys(item.values).some(key=>!available(key,item.values))) {
                 message=t('Some profile settings are unavailable.','Часть настроек профиля недоступна.')
             }
             tab=0

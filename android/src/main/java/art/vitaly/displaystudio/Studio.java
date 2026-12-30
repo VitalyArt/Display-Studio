@@ -171,7 +171,9 @@ public final class Studio extends Activity {
                     String id = feature.getString("id");
                     String code = feature.getString("code");
                     int max = feature.getInt("max");
-                    if (request.length() > 0 && !request.has(id)) continue;
+                    if (id.equals("pbp-layout") && !request.has(id)) {
+                        if (values.optInt("pip", -1) != 2) continue;
+                    } else if (request.length() > 0 && !request.has(id)) continue;
                     try {
                         int value;
                         if (request.has(id)) {

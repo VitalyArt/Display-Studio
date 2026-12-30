@@ -139,3 +139,31 @@ fn ddc_probe_reports_only_readable_standard_controls() {
     assert_eq!(result["errors"]["volume"], "timeout");
     assert!(panel.writes.is_empty());
 }
+
+#[test]
+fn pbp_combined_state_is_read_only() {
+    let pip = SETTINGS.iter().find(|s| s.name == "pip").unwrap();
+    assert_eq!(pip.parse(b"\x015b00600003\r"), Ok(2));
+    assert!(pip.parse(b"\x015b00600004\r").is_err());
+    assert!(pip.packet(Some(3)).is_err());
+    let layout = SETTINGS.iter().find(|s| s.name == "pbp-layout").unwrap();
+    assert_eq!(&layout.packet(Some(1)).unwrap()[..12], b"\x015b006=0001\r");
+    assert!(layout.parse(b"\x015b006=000\0\r").is_err());
+    assert!(layout.parse(b"\x015b006=0003\r").is_err());
+}
+
+#[test]
+fn pbp_layout_follows_confirmed_mode() {
+    let mut t = Fake::default();
+    let apply =
+        |t: &mut Fake, values: Value| execute(t, &json!({"op":"apply","values":values})).unwrap();
+    assert!(apply(&mut t, json!({"pbp-layout":1}))["errors"]["pbp-layout"].is_string());
+    assert!(t.writes.is_empty());
+    let r = apply(&mut t, json!({"pip":2,"pbp-layout":1}));
+    assert_eq!(t.writes, ["pip", "pbp-layout"]);
+    assert_eq!(r["values"]["pbp-layout"], 1);
+    assert_eq!(apply(&mut t, json!({"pip":2}))["values"]["pbp-layout"], 1);
+    apply(&mut t, json!({"pip":0}));
+    let r = execute(&mut t, &json!({"op":"read"})).unwrap();
+    assert!(r["values"].get("pbp-layout").is_none());
+}

@@ -44,6 +44,7 @@ pub static SETTINGS: &[Setting] = &[
     ),
     feature!("eye", "00310", ["Off", "On"]),
     feature!("pip", "00600", ["Off", "PIP", "PBP"]),
+    feature!("pbp-layout", "006=0", ["Mode 1", "Mode 2"]),
     feature!(
         "pip-source",
         "00620",
@@ -99,6 +100,8 @@ impl Setting {
             .strip_prefix(&format!("5b{}", self.code))
             .filter(|s| s.len() == 3 && s.bytes().all(|b| b.is_ascii_digit()))
             .and_then(|s| s.parse::<u8>().ok())
+            // 003 is a combined PBP state on MAG401QR, never a writable mode.
+            .map(|v| if self.code == "00600" && v == 3 { 2 } else { v })
             .filter(|v| *v <= self.max);
         v.ok_or_else(|| format!("invalid reply: {}", self.name))
     }

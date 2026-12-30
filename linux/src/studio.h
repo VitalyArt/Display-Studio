@@ -292,6 +292,8 @@ class Studio : public QObject {
             send({{key, value}}, true);
             return;
         }
+        if (key == "pip" && value != 2)
+            draft.remove("pbp-layout");
         if (values[key].toInt() == value)
             draft.remove(key);
         else
@@ -303,7 +305,7 @@ class Studio : public QObject {
             return;
         draft.clear();
         for (auto it = changes.begin(); it != changes.end(); ++it)
-            if (values.contains(it.key()))
+            if (values.contains(it.key()) || (it.key() == "pbp-layout" && changes.value("pip").toInt() == 2))
                 draft.insert(it.key(), it.value().toInt());
         live = false;
         emit changed();
@@ -316,7 +318,7 @@ class Studio : public QObject {
         if (busy || device.isEmpty() || changes.isEmpty() || sleeping)
             return;
         for (auto key : changes.keys())
-            if (!values.contains(key)) {
+            if (!values.contains(key) && !(key == "pbp-layout" && changes.value("pip").toInt() == 2)) {
                 failure = (ru ? "Недоступно: " : "Unavailable: ") + key;
                 note(failure);
                 emit changed();

@@ -34,7 +34,7 @@ class Smoke {
         if (phase >= 3 && phase <= 9 && qApp->arguments().contains("--screenshots"))
             window->grabWindow().save(QString("page-%1.png").arg(phase - 3));
         if (phase == 0) {
-            if (s.schema.size() != 30 || !s.values.contains("brightness") || !checks())
+            if (s.schema.size() != 31 || !s.values.contains("brightness") || !checks())
                 return qApp->exit(3);
             s.edit("brightness", 37);
             s.discard();

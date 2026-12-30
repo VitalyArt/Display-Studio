@@ -39,7 +39,7 @@ ApplicationWindow {
     property var tabs: studio.ru ? ["Обзор", "Изображение", "Игры", "Входы и звук", "Профили", "Автоматизация", "Диагностика"] : ["Overview", "Picture", "Gaming", "Inputs & sound", "Profiles", "Automation", "Diagnostics"]
     property var pictures: ["brightness", "contrast", "sharpness", "temperature", "red", "green", "blue", "eye", "hdcr", "ai-vision", "osd-opacity", "info"]
     property var games: ["game", "response", "motion", "adaptive-sync", "fps", "timer", "crosshair", "crosshair-color", "scope", "night"]
-    property var sources: ["volume", "input", "kvm", "pip", "pip-source", "pbp-source", "pip-size", "pip-position"]
+    property var sources: ["volume", "input", "kvm", "pip", "pbp-layout", "pip-source", "pbp-source", "pip-size", "pip-position"]
     property var labels: ({
             "brightness": ["Brightness", "Яркость"],
             "contrast": ["Contrast", "Контрастность"],
@@ -68,6 +68,7 @@ ApplicationWindow {
             "kvm": ["KVM", "KVM"],
             "pip": ["PIP / PBP", "PIP / PBP"],
             "pip-source": ["PIP source", "Источник PIP"],
+            "pbp-layout": ["PBP layout", "Раскладка PBP"],
             "pbp-source": ["PBP source", "Источник PBP"],
             "pip-size": ["PIP size", "Размер PIP"],
             "pip-position": ["PIP position", "Положение PIP"]
@@ -95,6 +96,8 @@ ApplicationWindow {
             "Custom": "Свой",
             "Fast": "Быстро",
             "Fastest": "Максимум",
+            "Mode 1": "Режим 1",
+            "Mode 2": "Режим 2",
             "Strong": "Сильно",
             "Strongest": "Максимум",
             "Small": "Малый",
@@ -545,7 +548,7 @@ ApplicationWindow {
                         model: !ready ? [] : page === 1 ? pictures : page === 2 ? games : page === 3 ? sources : []
                         delegate: Card {
                             required property string modelData
-                            visible: studio.values[modelData] !== undefined
+                            visible: studio.values[modelData] !== undefined && (modelData !== "pbp-layout" || root.val("pip") === 2)
                             ControlRow {
                                 setting: modelData
                             }

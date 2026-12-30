@@ -169,6 +169,15 @@
     "max": 2
   },
   {
+    "code": "006=0",
+    "id": "pbp-layout",
+    "labels": [
+      "Mode 1",
+      "Mode 2"
+    ],
+    "max": 1
+  },
+  {
     "code": "00620",
     "id": "pip-source",
     "labels": [

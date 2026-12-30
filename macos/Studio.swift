@@ -65,7 +65,7 @@ struct StudioRow: View {
           if f.labels.isEmpty {
             Text(String(value) + (f.max == 100 ? "%" : "")).monospacedDigit().fontWeight(.semibold)
               .contentTransition(.numericText())
-          } else if f.max == 1 {
+          } else if f.max == 1 && id != "pbp-layout" {
             Toggle(f.title, isOn: Binding(get: { value == 1 }, set: { send($0 ? 1 : 0) }))
               .toggleStyle(.switch).labelsHidden().disabled(m.busy)
           }
@@ -82,7 +82,7 @@ struct StudioRow: View {
               if !active, let n = draft.removeValue(forKey: id) { send(n) }
             }
           ).tint(tint).accessibilityLabel(f.title).disabled(m.busy || blocked)
-        } else if f.max > 1 {
+        } else if f.max > 1 || id == "pbp-layout" {
           HStack(spacing: 5) {
             ForEach(f.choices.indices, id: \.self) { i in
               Button {
@@ -225,7 +225,7 @@ struct Studio: View {
             } else {
               rows(["pip"])
               if live["pip"] == 1 { rows(["pip-source", "pip-size", "pip-position"]) }
-              if live["pip"] == 2 { rows(["pbp-source"]) }
+              if live["pip"] == 2 { rows(["pbp-layout", "pbp-source"]) }
               rows(["input", "kvm", "volume"])
             }
           }.padding(.horizontal, 20).padding(.bottom, 24)

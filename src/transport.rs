@@ -166,7 +166,22 @@ impl Hid {
 }
 impl Transport for Hid {
     fn read(&mut self, s: &Setting) -> Result<u8, String> {
-        s.parse(&self.exchange(s, None)?)
+        let read = || s.parse(&self.exchange(s, None)?);
+        let mut result = read();
+        if matches!(s.name, "pip" | "pbp-layout") {
+            // Mode transitions can temporarily suspend HID replies. Never replay writes.
+            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(4);
+            while let Err(reason) = &result {
+                if std::time::Instant::now() >= deadline
+                    || (reason != "timeout" && reason != "invalid reply: pbp-layout")
+                {
+                    break;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(300));
+                result = read();
+            }
+        }
+        result
     }
     fn write(&mut self, s: &Setting, v: u8) -> Result<(), String> {
         let ack = self.exchange(s, Some(v))?;

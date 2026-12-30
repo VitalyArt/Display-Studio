@@ -13,7 +13,7 @@ struct Feature: Codable, Identifiable {
       "sharpness": L("Sharpness"),
       "response": L("Response time"), "night": L("Night vision"), "eye": L("Eye care"),
       "pip": "PIP / PBP", "pip-size": L("PIP size"), "pip-position": L("PIP position"),
-      "pip-source": L("PIP source"), "pbp-source": L("PBP source"),
+      "pip-source": L("PIP source"), "pbp-source": L("PBP source"), "pbp-layout": L("PBP layout"),
       "adaptive-sync": "Adaptive Sync",
       "motion": L("Motion blur reduction"), "fps": L("Refresh rate overlay"), "hdcr": "HDCR",
       "crosshair": L("Crosshair"), "crosshair-color": L("Crosshair color"), "timer": L("Timer"),
@@ -127,6 +127,7 @@ final class Monitor: ObservableObject {
   var preview: [String: Int] { values.merging(pendingValues) { _, new in new } }
   func edit(_ key: String, _ value: Int) {
     guard !current.isEmpty, !busy else { return }
+    if key == "pip" && value != 2 { pendingValues["pbp-layout"] = nil }
     if autoApply {
       send([key: value])
       return
@@ -429,7 +430,9 @@ final class Monitor: ObservableObject {
   }
   func apply(_ profile: Profile, automatic: Bool? = nil) {
     guard profile.owner == owner || (previewOnly && profile.owner == nil) else { return }
-    if !previewOnly && !profile.values.keys.allSatisfy({ values[$0] != nil }) {
+    if !previewOnly && !profile.values.keys.allSatisfy({
+      values[$0] != nil || ($0 == "pbp-layout" && profile.values["pip"] == 2)
+    }) {
       status = L("Unavailable")
       return
     }
@@ -467,6 +470,7 @@ final class Monitor: ObservableObject {
           for k in changes?.keys ?? [:].keys where !(r.skipped ?? []).contains(k) {
             self.values[k] = nil
           }
+          if changes?["pip"] != nil { self.values["pbp-layout"] = nil }
           self.values.merge(r.values ?? [:]) { _, v in v }
           if let profileID, let changes, !changes.isEmpty,
             changes.allSatisfy({ r.values?[$0.key] == $0.value })

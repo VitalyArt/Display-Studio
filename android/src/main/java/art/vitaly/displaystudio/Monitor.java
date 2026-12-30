@@ -56,14 +56,24 @@ final class Monitor implements AutoCloseable {
 
     int read(String code, int max) throws IOException {
         String reply = exchange("58" + code);
+        // V51 may temporarily return an incomplete layout during PBP activation.
+        if (code.equals("006=0")) {
+            for (int i = 0; i < 12 && reply.equals("5b006=000\0"); i++) {
+                android.os.SystemClock.sleep(300);
+                reply = exchange("58" + code);
+            }
+        }
         if (!reply.matches("5b" + code + "[0-9]{3}")) throw new IOException("Unexpected monitor reply");
         int value = Integer.parseInt(reply.substring(7));
+        if (code.equals("00600") && value == 3) return 2;
         if (value > max) throw new IOException("Value outside supported range");
         return value;
     }
 
     int apply(String code, int value, int max) throws IOException {
         if (value < 0 || value > max) throw new IOException("Invalid value");
+        if (code.equals("006=0") && read("00600", 2) != 2)
+            throw new IOException("PBP must be active");
         if (read(code, max) == value) return value;
         String command = String.format(Locale.ROOT, "5b%s%03d", code, value);
         String ack = exchange(command);

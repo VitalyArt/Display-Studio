@@ -51,6 +51,14 @@ fn execute(t: &mut dyn Transport, q: &Value) -> Result<Value, String> {
                         continue;
                     }
                 }
+                // V51 returns a truncated layout while PBP is off.
+                if s.name == "pbp-layout"
+                    && q["device"] != "demo"
+                    && q["key"].as_str().is_none()
+                    && values.get("pip") != Some(&2)
+                {
+                    continue;
+                }
                 match t.read(s) {
                     Ok(v) => {
                         values.insert(s.name.into(), v);
@@ -68,6 +76,25 @@ fn execute(t: &mut dyn Transport, q: &Value) -> Result<Value, String> {
             let requested: Map = serde_json::from_value(q["values"].clone()).map_err(err)?;
             validate(&requested)?;
             for s in SETTINGS {
+                if s.name == "pbp-layout" {
+                    if !requested.contains_key(s.name) {
+                        if values.get("pip") == Some(&2) {
+                            if let Ok(layout) = t.read(s) {
+                                values.insert(s.name.into(), layout);
+                            }
+                        }
+                        continue;
+                    }
+                    let active = if requested.contains_key("pip") {
+                        values.get("pip") == Some(&2)
+                    } else {
+                        t.read(SETTINGS.iter().find(|x| x.name == "pip").unwrap()) == Ok(2)
+                    };
+                    if !active {
+                        errors.insert(s.name, "PBP must be active".into());
+                        continue;
+                    }
+                }
                 let Some(&v) = requested.get(s.name) else {
                     continue;
                 };

@@ -19,7 +19,7 @@
 Available controls depend on your model, firmware and connection. For MSI features, connect the monitor’s upstream USB port with a cable that carries data. You may need a separate USB cable even if you already have a picture over HDMI or DisplayPort.
 
 > [!IMPORTANT]
-> Hardware support is experimental. On a Mac connected to an MSI MAG401QR over USB-C, Display Studio could read 26 of 30 settings. Applying changes to a real monitor is still unverified. Try the demo first and keep the monitor’s buttons within reach when switching inputs.
+> Hardware support is experimental. On an MSI MAG401QR (V51) connected to a Mac via USB-C, USB HID readback confirmed PBP on/off and both layout settings. A [V52 report](https://github.com/VitalyArt/Display-Studio/issues/16) also confirms brightness and PBP writes via USB-B. Try the demo first and keep the monitor’s buttons within reach when switching inputs.
 
 ## What if I have another brand?
 

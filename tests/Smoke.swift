@@ -4,7 +4,7 @@ import SwiftUI
 @main struct Smoke {
   static func main() throws {
     let schema = try call(["op": "schema"], [Feature].self)
-    precondition(schema.count == 30)
+    precondition(schema.count == 31)
     precondition(Device.match("U2723QE", names: ["MSI MAG401QR", "DELL U2723QE"]) == 1)
     precondition(Device.match("U2723QE", names: ["U2723QE", "U2723QE"]) == nil)
     let panel = Monitor(previewOnly: true)

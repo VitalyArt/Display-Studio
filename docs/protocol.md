@@ -49,7 +49,13 @@ No MSI binaries are included.
 |Mac M1 demo|Brightness 50 → 37, readback 37 on an earlier 28-setting build|
 |Linux ARM64 Alpine demo|Brightness 42, saved profile 45|
 |Linux x86-64 Alpine under QEMU|CLI brightness 42|
-|Mac and MAG401QR via USB-C|26 of 30 reads. Timeouts for ai-vision, crosshair-color and volume. Unrecognized night reply. Writes, DDC/CI, sleep and reconnection remain unverified.|
+|Mac and MAG401QR via USB-C|26 of 30 reads. Timeouts for ai-vision, crosshair-color and volume. Unrecognized night reply. PBP writes verified separately on V51 by HID readback. DDC/CI, sleep and reconnection remain unverified.|
 |Linux hardware|Pending|
 
 Record OS, firmware, cable, transport and on-screen menu readings. Read brightness first. If it matches, test one step and restore the original setting. Only test routing if you have physical access to the monitor controls.
+
+## PBP on MAG401QR
+
+Read `00600` values `002` and `003` as PBP. Only write `002` to enable PBP or `000` to disable it. Once PBP is active, read or write `006=0` separately (`000` for Mode 1, `001` for Mode 2). V51 can return a NUL in place of the last digit while PBP is off or switching.
+
+V51 returned `002` for layout `000` and `003` for layout `001`. The [V52 report](https://github.com/VitalyArt/Display-Studio/issues/16) observed the opposite mapping. Avoid inferring the layout from the combined state. macOS reported 3440 × 1440 throughout the V51 test, so the window sizes remain unverified.

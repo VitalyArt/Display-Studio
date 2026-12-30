@@ -29,7 +29,7 @@ The first upgrade from MSI Display requires manual installation. Quit the old ap
 
 <img src="../site/android-overview-en.png" width="30%" alt="Android overview and profiles"> <img src="../site/android-picture-en.png" width="30%" alt="Picture comparison on Android"> <img src="../site/android-gaming-en.png" width="30%" alt="Android gaming controls">
 
-Choose **Open demo** to explore all 30 settings without hardware. To connect MSI HID, plug its upstream USB data port into an Android device with USB host support. Tap **Scan**, select the MSI controller (`1462:3fa4`) and grant USB access. Compare the readings with the monitor menu.
+Choose **Open demo** to explore all 31 settings without hardware. To connect MSI HID, plug its upstream USB data port into an Android device with USB host support. Tap **Scan**, select the MSI controller (`1462:3fa4`) and grant USB access. Compare the readings with the monitor menu.
 
 For **Android DDC/CI**, use a USB host device and an I²C-Tiny-USB adapter (`0403:c631` or `1c40:0534`) connected to the monitor’s DDC bus. Select the adapter and grant USB permission. An ordinary USB-C video cable or HDMI dongle alone does not provide this interface. No separate software or root access is required. The driver requires a readable EDID and supports brightness, contrast, RGB gain and volume. Profiles for this connection are session-only because adapter serials do not identify the panel.
 
